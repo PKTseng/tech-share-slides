@@ -701,7 +701,7 @@ const Asvs: Page = () => (
     <Header eyebrow="規則依據 · 第 4 層 文字規則" title="以 OWASP ASVS 5.0 L2 作為 AI 資安規則的依據" />
     <Col width={1000} gap={24}>
       <Point lead="什麼是 OWASP">國際非營利的資安組織，免費公開資安標準與工具，最有名的是 OWASP Top 10。</Point>
-      <Point lead="什麼是 ASVS">OWASP 的應用程式資安驗證標準，每條要求都有編號和等級，可以拿來稽核。</Point>
+      <Point lead="什麼是 ASVS">Application Security Verification Standard，OWASP 的應用程式資安驗證標準，每條要求都有編號和等級，可以拿來稽核。</Point>
       <Point lead="為什麼選 L2">IIPS 要登入，又處理門號、IP 等資料；L1 只是最低門檻，所以以 5.0 版的 L2 為目標。</Point>
       <Point lead="AI 自動讀取">Claude Code 和 Copilot 開專案時都會讀到同一份規則，從規劃階段就照著做。</Point>
       <div

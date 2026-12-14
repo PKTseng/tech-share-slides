@@ -166,35 +166,6 @@ const Source = ({ children }: { children: ReactNode }) => (
   <div style={{ position: 'absolute', left: PAD, top: 945, fontSize: 20, color: muted }}>{children}</div>
 );
 
-// 時間線卡片（緣起頁、頻道規模頁）
-const TimeCard = ({
-  when,
-  title,
-  highlight = false,
-  children,
-}: {
-  when: string;
-  title: string;
-  highlight?: boolean;
-  children: ReactNode;
-}) => (
-  <div
-    style={{
-      background: highlight ? pinkSoft : panel,
-      borderRadius: 'var(--osd-radius)',
-      borderTop: `8px solid ${highlight ? 'var(--osd-accent)' : faint}`,
-      padding: '28px 28px',
-      display: 'flex',
-      flexDirection: 'column',
-      gap: 12,
-    }}
-  >
-    <div style={{ fontSize: 24, fontWeight: 800, color: highlight ? 'var(--osd-accent)' : muted }}>{when}</div>
-    <div style={{ fontSize: 32, fontWeight: 800, lineHeight: 1.3 }}>{title}</div>
-    <div style={{ fontSize: 24, lineHeight: 1.6, color: '#333' }}>{children}</div>
-  </div>
-);
-
 const Stat = ({ value, label }: { value: string; label: string }) => (
   <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
     <div style={{ fontSize: 60, fontWeight: 900, color: 'var(--osd-accent)', lineHeight: 1.1 }}>{value}</div>
@@ -368,45 +339,49 @@ const Milestone = ({
   );
 };
 
+// 橫向時間軸：一條帶箭頭的軸線，四個節點平均分布
+const Timeline = ({ top, children }: { top: number; children: ReactNode }) => (
+  <div style={{ position: 'absolute', left: PAD, right: PAD, top }}>
+    <div style={{ position: 'absolute', left: 14, right: 0, top: 64, height: 4, background: faint }} />
+    <div
+      style={{
+        position: 'absolute',
+        right: -4,
+        top: 56,
+        width: 0,
+        height: 0,
+        borderTop: '10px solid transparent',
+        borderBottom: '10px solid transparent',
+        borderLeft: `16px solid ${faint}`,
+      }}
+    />
+    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 28 }}>{children}</div>
+  </div>
+);
+
 const Origin: Page = () => (
   <div style={fill}>
     <Header eyebrow="緣起" title="從前端效能，轉向前端資安" />
-    <div style={{ position: 'absolute', left: PAD, right: PAD, top: 290 }}>
-      {/* 軸線：從第一個點延伸到最右邊，尾端是箭頭 */}
-      <div style={{ position: 'absolute', left: 14, right: 0, top: 64, height: 4, background: faint }} />
-      <div
-        style={{
-          position: 'absolute',
-          right: -4,
-          top: 56,
-          width: 0,
-          height: 0,
-          borderTop: '10px solid transparent',
-          borderBottom: '10px solid transparent',
-          borderLeft: `16px solid ${faint}`,
-        }}
-      />
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 28 }}>
-        <Milestone when="2025 年" title="架構調整與效能優化">
-          技術重心放在前端架構調整，以及頁面效能優化。
-        </Milestone>
-        <Milestone when="2025 年底" title="IDTT 員工大會" highlight>
-          Peter 一再強調公司的資安，資安成為優先事項。
-        </Milestone>
-        <Milestone when="2026 上半年" title="前端資安調整">
-          開始針對前端的資安做法逐項調整。
-        </Milestone>
-        <Milestone when="2026 下半年" title="整合進開發流程" highlight>
-          <Nb>11/11　AI 資安規則上線</Nb>
-          <br />
-          <Nb>11/30　AI Code Review</Nb>
-          <br />
-          <Nb>12/06　ESLint 資安閘道</Nb>
-          <br />
-          <Nb>12/09　規則標上 ASVS 條號</Nb>
-        </Milestone>
-      </div>
-    </div>
+    <Timeline top={290}>
+      <Milestone when="2025 年" title="架構調整與效能優化">
+        技術重心放在前端架構調整，以及頁面效能優化。
+      </Milestone>
+      <Milestone when="2025 年底" title="IDTT 員工大會" highlight>
+        Peter 一再強調公司的資安，資安成為優先事項。
+      </Milestone>
+      <Milestone when="2026 上半年" title="前端資安調整">
+        開始針對前端的資安做法逐項調整。
+      </Milestone>
+      <Milestone when="2026 下半年" title="整合進開發流程" highlight>
+        <Nb>AI 資安規則上線</Nb>
+        <br />
+        <Nb>AI Code Review</Nb>
+        <br />
+        <Nb>ESLint 資安閘道</Nb>
+        <br />
+        <Nb>規則標上 ASVS 條號</Nb>
+      </Milestone>
+    </Timeline>
     <Banner top={680}>
       <b>下半年遇到的問題：</b>AI 寫程式越來越快，要怎麼讓 AI 寫出來的程式，<Hi>一開始就符合資安規範？</Hi>
     </Banner>
@@ -443,30 +418,20 @@ const Channel: Page = () => (
         learning opportunities for millions around the world here on YouTube.” — YouTube @aiDotEngineer 頻道說明
       </div>
     </div>
-    <div
-      style={{
-        position: 'absolute',
-        left: PAD,
-        right: PAD,
-        top: 510,
-        display: 'grid',
-        gridTemplateColumns: 'repeat(4, 1fr)',
-        gap: 28,
-      }}
-    >
-      <TimeCard when="2023" title="第一場 Summit">
+    <Timeline top={490}>
+      <Milestone when="2023" title="第一場 Summit">
         原本規劃 500 人，24 小時內就有 1,000 人以上預先報名。
-      </TimeCard>
-      <TimeCard when="2024" title="第一屆 World's Fair">
+      </Milestone>
+      <Milestone when="2024" title="第一屆 World's Fair">
         3,000 人以上參加，150 場以上議程。
-      </TimeCard>
-      <TimeCard when="2025" title="一年 4 場">
+      </Milestone>
+      <Milestone when="2025" title="一年 4 場">
         紐約、舊金山、巴黎，加上第一場 Code Summit。
-      </TimeCard>
-      <TimeCard when="2026" title="一年 10 場" highlight>
+      </Milestone>
+      <Milestone when="2026" title="一年 10 場" highlight>
         World's Fair 約 7,500 人。這次的演講出自 Code Summit。
-      </TimeCard>
-    </div>
+      </Milestone>
+    </Timeline>
     <div
       style={{
         position: 'absolute',
@@ -1004,7 +969,7 @@ export const notes: (string | undefined)[] = [
 今天分三段：為什麼今年做前端資安、我在 AI Engineer 學到的五層防線，以及在 IIPS 怎麼一層層落地。`,
   `先講緣起。去年我的技術重心大多放在前端的架構調整和效能優化。
 到了年底，Peter 在 IDTT 員工大會上一直強調公司的資安，所以今年上半年，我開始針對前端資安做調整。
-下半年開始把這些做法整合進開發流程，右邊是幾個關鍵時間點。
+下半年開始把這些做法整合進開發流程，最右邊是做了哪些事。
 這時候遇到一個問題：大家越來越常用 AI 寫程式，AI 寫得很快，要怎麼讓它寫出來的東西也符合資安規範？我是在 YouTube 的 AI Engineer 頻道找到方向的。`,
   `我學習的來源是 YouTube 上的 AI Engineer 頻道。一句話介紹：（念上面兩行）
 這個研討會成長得很快：（念四張卡片）

@@ -1,0 +1,6 @@
+node_modules
+dist
+.DS_Store
+
+# 講者原簡報的截圖，沒有頁面使用，不放進公開 repo
+slides/iips-ai-security-pyramid/assets/poteto-pyramid.png

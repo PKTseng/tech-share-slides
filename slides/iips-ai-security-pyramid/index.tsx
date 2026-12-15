@@ -293,12 +293,11 @@ const Cover: Page = () => (
       }}
     >
       <div style={{ fontSize: 24, fontWeight: 800, color: muted, letterSpacing: '0.08em' }}>今天會講</div>
-      <Agenda n="01">為什麼今年做前端資安</Agenda>
-      <Agenda n="02">在 AI Engineer 學到的五層防線</Agenda>
-      <Agenda n="03">IIPS 前端怎麼一層層落地</Agenda>
+      <Agenda n="01">在 AI Engineer 學到的五層防線</Agenda>
+      <Agenda n="02">IIPS 前端怎麼一層層落地</Agenda>
     </div>
     <div style={{ position: 'absolute', left: PAD + 40, bottom: 110, fontSize: 30, color: muted }}>
-      曾伯凱 Ken Tseng · 2026.12
+      Ken Tseng · 2026.12
     </div>
   </div>
 );
@@ -950,7 +949,6 @@ export const meta: SlideMeta = {
 
 export default [
   Cover,
-  Origin,
   Channel,
   Talk,
   Pyramid,
@@ -966,11 +964,7 @@ export default [
 // 講稿：畫面上的句子可以直接念，這裡補開場、轉場和畫面上沒有的細節
 export const notes: (string | undefined)[] = [
   `大家好，今天分享我怎麼在 IIPS 前端，讓 AI 寫的程式一開始就符合資安規範。
-今天分三段：為什麼今年做前端資安、我在 AI Engineer 學到的五層防線，以及在 IIPS 怎麼一層層落地。`,
-  `先講緣起。去年我的技術重心大多放在前端的架構調整和效能優化。
-到了年底，Peter 在 IDTT 員工大會上一直強調公司的資安，所以今年上半年，我開始針對前端資安做調整。
-下半年開始把這些做法整合進開發流程，最右邊是做了哪些事。
-這時候遇到一個問題：大家越來越常用 AI 寫程式，AI 寫得很快，要怎麼讓它寫出來的東西也符合資安規範？我是在 YouTube 的 AI Engineer 頻道找到方向的。`,
+今天分兩段：AI Engineer 學到的五層防線，以及在 IIPS 怎麼一層層落地。`,
   `我學習的來源是 YouTube 上的 AI Engineer 頻道。一句話介紹：（念上面兩行）
 這個研討會成長得很快：（念四張卡片）
 現在累積 1,500 場以上的演講錄影，都免費放在 YouTube。講者大多是第一線用 AI 做產品的工程師，內容很實務，這是我選它當學習來源的原因。`,

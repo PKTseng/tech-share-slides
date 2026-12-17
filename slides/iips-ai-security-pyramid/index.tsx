@@ -1,5 +1,7 @@
 import { type DesignSystem, ImagePlaceholder, type Page, type SlideMeta, useSlidePageNumber } from '@open-slide/core';
 import type { CSSProperties, ReactNode } from 'react';
+import evidenceDev from './assets/evidence-dev.png';
+import evidenceDeploy from './assets/evidence-deploy.png';
 
 export const design: DesignSystem = {
   palette: { bg: '#ffffff', text: '#1a1a1a', accent: '#d8737b' },
@@ -1000,6 +1002,7 @@ const EvidencePage = ({
   shot,
   points,
   source,
+  wide = false,
 }: {
   n: 1 | 2 | 3;
   phase: '開發' | '測試' | '部署';
@@ -1008,7 +1011,31 @@ const EvidencePage = ({
   shot: ReactNode;
   points: { lead: string; text: ReactNode }[];
   source: Evidence;
-}) => (
+  // 寬扁的截圖：截圖佔滿整行，重點改放在下方三欄
+  wide?: boolean;
+}) =>
+  wide ? (
+    <div style={fill}>
+      <Header eyebrow={`實際運行紀錄 ${n}/3 · ${phase}`} title={title} />
+      <FlowTracker active={stage} note="實際運行紀錄" />
+      <div style={{ position: 'absolute', left: PAD, right: PAD, top: 270 }}>
+        <div style={{ position: 'relative', borderRadius: 'var(--osd-radius)', overflow: 'hidden', background: panel }}>
+          {shot}
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 48, marginTop: 56 }}>
+          {points.map((p) => (
+            <Point key={p.lead} lead={p.lead} size={28}>
+              {p.text}
+            </Point>
+          ))}
+        </div>
+      </div>
+      <Source>
+        出處：Azure DevOps · service-iips-frontend · 建置 {source.build} · {source.date} · commit {source.commit}
+      </Source>
+      <Footer />
+    </div>
+  ) : (
   <div style={fill}>
     <Header eyebrow={`實際運行紀錄 ${n}/3 · ${phase}`} title={title} />
     <FlowTracker active={stage} note="實際運行紀錄" />
@@ -1045,14 +1072,31 @@ const EvidenceDev: Page = () => (
     n={1}
     phase="開發"
     stage="review"
-    title="develop 每次 push，AI 都會審查，並標出每個問題有多少把握"
-    shot={<ImagePlaceholder hint="develop 執行的 AI 審查報告：有抓到問題，看得到已確認／待確認" width={1140} height={640} />}
+    wide
+    title="commit 檢查全部通過，AI 審查抓到一個開放式重新導向"
+    shot={
+      <>
+        <img src={evidenceDev} alt="develop_20261217.5 的 AI 審查報告" style={{ display: 'block', width: '100%' }} />
+        {/* 框出 AI 標為「已確認」的那個問題 */}
+        <div
+          style={{
+            position: 'absolute',
+            left: '0.4%',
+            right: '0.4%',
+            top: '55%',
+            height: '23%',
+            border: '4px solid var(--osd-accent)',
+            borderRadius: 10,
+          }}
+        />
+      </>
+    }
     points={[
-      { lead: '分級', text: '每個問題標「已確認／待確認／建議」' },
-      { lead: '只提醒', text: 'develop 不擋部署，人確認後再處理' },
-      { lead: '範圍', text: '只審查上次成功建置到這次的修改' },
+      { lead: '已確認', text: '指出檔案和行號，有程式碼當證據' },
+      { lead: '只提醒', text: '不擋部署，請工程師確認或登記誤報' },
+      { lead: '範圍', text: '只審查上次成功建置到這次的 1 個檔案' },
     ]}
-    source={PENDING}
+    source={{ build: 'develop_20261217.5', date: '2026-12-17', commit: 'ca87ad6（為示範刻意埋入，已 revert）' }}
   />
 );
 
@@ -1077,14 +1121,21 @@ const EvidenceDeploy: Page = () => (
     n={3}
     phase="部署"
     stage="deploy"
+    wide
     title="部署完自動驗證，結果和 AI 結論寫成同一份報告"
-    shot={<ImagePlaceholder hint="post-deploy 報告：驗證成功的那一次" width={1140} height={640} />}
+    shot={
+      <img
+        src={evidenceDeploy}
+        alt="release_20261209.1 部署到 STAGE 後的驗證報告"
+        style={{ display: 'block', width: '100%' }}
+      />
+    }
     points={[
       { lead: '自動驗證', text: '部署後檢查首頁和主程式能不能載入' },
       { lead: '同一份報告', text: '部署結果和 AI 審查結論放在一起' },
       { lead: '可回查', text: '每份報告都附建置編號和 commit' },
     ]}
-    source={PENDING}
+    source={{ build: 'release_20261209.1', date: '2026-12-09', commit: 'f2a2e75' }}
   />
 );
 
@@ -1421,22 +1472,32 @@ AI 連不上的時候，也不會卡住部署，但報告會清楚寫「審查�
   // 10 實際運行紀錄：開發
   `【換頁】
 前面講的都是設計。接下來三頁，我直接拿實際跑出來的紀錄給大家看。
-這是（待補）實際跑的紀錄，建置編號（待補），大家之後可以自己去 Azure DevOps 對。
 
-上面亮的是「AI 審查」，這一頁是推上 develop 的時候。
+這一頁是 12 月 17 號的 develop，建置編號 develop_20261217.5。
+先說清楚：這個問題是我為了今天的分享，故意埋進去的，截完圖就 revert 了。
 
-【指右邊第一點】
-第一，分級。
-大家看截圖，AI 找到的每個問題，都標了「已確認」或「待確認」。
-已確認的，有程式碼當證據；待確認的，要人再補資料或實際測試。
+我在維修案件管理頁加了一段：編輯完之後，直接照網址參數 returnTo 跳轉。
+這樣別人可以做一個連結，讓使用者編輯完就被導到釣魚網站，甚至塞 javascript: 執行腳本。
 
-【指右邊第二點】
+重點是：這個修改 commit 的時候，secretlint、ESLint、資安測試、型別檢查，全部都過了。
+前面幾層都沒擋到，最後是 AI 審查抓到的。這就是第四頁講的，AI 審查是最後一道防線。
+
+【指框起來的那一條】
+大家看框起來的這一條。
+
+【指下面第一點】
+第一，已確認。
+AI 指出是哪個檔案、第幾行，因為有程式碼當證據，所以標成「已確認」。
+它也寫了影響和修正方向：不要把沒驗證過的 query 直接交給 window.location.href。
+
+【指下面第二點】
 第二，只提醒。
-在 develop，AI 找到問題不會擋部署，人確認之後再處理。
+報告的標題是「請人工確認」，它不會擋部署。
+工程師確認是問題就排入修正；如果是誤判，就登記在誤報紀錄。
 
-【指右邊第三點】
+【指下面第三點】
 第三，範圍。
-它只審查上次成功建置到這次的修改，不是每次都把整個專案重看一遍。`,
+最下面寫了，它只審查上次成功建置到這次的修改，這次只有 1 個檔案。`,
   // 11 實際運行紀錄：測試
   `【換頁】
 第二份紀錄，是推上 release 的時候。
@@ -1458,21 +1519,28 @@ develop 那時候找到的問題，到了 release 還沒人處理，報告會提
   // 12 實際運行紀錄：部署
   `【換頁】
 最後一份紀錄，是部署完的報告。
-這是（待補）實際跑的紀錄，建置編號（待補）。
+這是 12 月 9 號 release 部署到 STAGE 的紀錄，建置編號 release_20261209.1。
 
-【指右邊第一點】
+【指下面第一點】
 第一，自動驗證。
 部署完，Pipeline 會自動檢查網站首頁和主程式能不能正常載入。
+大家看最下面一行，首頁和主程式都回 HTTP 200，所以判定「網站正常」。
 
-【指右邊第二點】
+【指下面第二點】
 第二，同一份報告。
-部署結果和 AI 審查的結論，放在同一份報告裡，看一份就知道這次上了什麼、AI 說了什麼。
+部署結果和 AI 審查的結論，放在同一份報告裡。
+這次 AI 寫的是「有待改善的問題，未阻擋」，跟前面講的一樣：AI 只提醒，不擋部署。
 
-【指右邊第三點】
+【指下面第三點】
 第三，可回查。
 每份報告都附建置編號和 commit，出了問題可以一路查回是哪一次修改。
 
-所以前面講的設計，這三頁就是它每天真的在跑的紀錄。`,
+【補充，被問到再講】
+develop 部署到 DEV 的時候，這一欄會寫「未驗證：驗證機器無法連線」。
+因為 DEV 外網依資安規定關閉，驗證機器連不到。
+連不到就老實標「未驗證」，不會被當成通過。
+
+所以前面講的設計，這三頁就是它真的在跑的紀錄。`,
   // 13 總結
   `【換頁】
 最後總結一下。

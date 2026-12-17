@@ -1,7 +1,5 @@
 import { type DesignSystem, ImagePlaceholder, type Page, type SlideMeta, useSlidePageNumber } from '@open-slide/core';
 import type { CSSProperties, ReactNode } from 'react';
-import asset20261217171442 from './assets/螢幕擷取畫面 2026-12-17 171442.png';
-
 
 export const design: DesignSystem = {
   palette: { bg: '#ffffff', text: '#1a1a1a', accent: '#d8737b' },

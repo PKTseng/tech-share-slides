@@ -1067,28 +1067,142 @@ const EvidencePage = ({
   </div>
 );
 
+// ── 原文摘錄版：報告文字用大字照抄，右邊放原始截圖縮圖證明出處 ──
+
+const reportBg = '#2b2b2b';
+const reportCode = '#9fc6ff';
+
+// 報告裡的程式碼、檔名
+const RCode = ({ children }: { children: ReactNode }) => (
+  <span style={{ fontFamily: mono, fontSize: '0.85em', color: reportCode }}>{children}</span>
+);
+
+// 摘錄裡的編號，對應下方重點
+const Badge = ({ n }: { n: string }) => (
+  <span
+    style={{
+      display: 'inline-block',
+      background: 'var(--osd-accent)',
+      color: '#fff',
+      fontWeight: 800,
+      fontSize: 22,
+      lineHeight: '32px',
+      padding: '0 10px',
+      borderRadius: 6,
+      marginRight: 12,
+      verticalAlign: 'middle',
+    }}
+  >
+    {n}
+  </span>
+);
+
+// 摘錄的一段：小標＋內容
+const RLine = ({ head, children }: { head?: ReactNode; children?: ReactNode }) => (
+  <div style={{ fontSize: 27, lineHeight: 1.5 }}>
+    {head && <b>{head}</b>}
+    {children}
+  </div>
+);
+
+// 縮圖上的框：位置用截圖寬高的百分比
+const ThumbBox = ({ left, top, width, height }: { left: string; top: string; width: string; height: string }) => (
+  <div style={{ position: 'absolute', left, top, width, height, border: '3px solid var(--osd-accent)', borderRadius: 4 }} />
+);
+
+const QuotePage = ({
+  n,
+  phase,
+  stage,
+  title,
+  quote,
+  thumb,
+  points,
+  source,
+}: {
+  n: 1 | 2 | 3;
+  phase: '開發' | '測試' | '部署';
+  stage: Stage;
+  title: string;
+  quote: ReactNode;
+  thumb: ReactNode;
+  points: { lead: string; text: ReactNode }[];
+  source: Evidence;
+}) => (
+  <div style={fill}>
+    <Header eyebrow={`實際運行紀錄 ${n}/3 · ${phase}`} title={title} />
+    <FlowTracker active={stage} note="實際運行紀錄" />
+    <div
+      style={{
+        position: 'absolute',
+        left: PAD,
+        top: 262,
+        width: 1090,
+        height: 660,
+        boxSizing: 'border-box',
+        background: reportBg,
+        color: '#f2f2f2',
+        borderRadius: 'var(--osd-radius)',
+        padding: '28px 40px',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 18,
+      }}
+    >
+      <div style={{ fontSize: 22, color: '#a8a8a8', letterSpacing: '0.04em' }}>AI 審查報告 · 原文摘錄</div>
+      {quote}
+    </div>
+    <div style={{ position: 'absolute', left: 1260, right: PAD, top: 262 }}>
+      <div style={{ fontSize: 20, color: muted, marginBottom: 8 }}>原始畫面（框起處即左邊摘錄）</div>
+      <div style={{ position: 'relative', border: `2px solid ${faint}`, borderRadius: 8, overflow: 'hidden' }}>
+        {thumb}
+      </div>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 20, marginTop: 30 }}>
+        {points.map((p) => (
+          <Point key={p.lead} lead={p.lead} size={26}>
+            {p.text}
+          </Point>
+        ))}
+      </div>
+    </div>
+    <Source>
+      出處：Azure DevOps · service-iips-frontend · 建置 {source.build} · {source.date} · commit {source.commit}
+    </Source>
+    <Footer />
+  </div>
+);
+
 const EvidenceDev: Page = () => (
-  <EvidencePage
+  <QuotePage
     n={1}
     phase="開發"
     stage="review"
-    wide
     title="commit 檢查全部通過，AI 審查抓到一個開放式重新導向"
-    shot={
+    quote={
       <>
-        <img src={evidenceDev} alt="develop_20261217.5 的 AI 審查報告" style={{ display: 'block', width: '100%' }} />
-        {/* 框出 AI 標為「已確認」的那個問題 */}
-        <div
-          style={{
-            position: 'absolute',
-            left: '0.4%',
-            right: '0.4%',
-            top: '55%',
-            height: '23%',
-            border: '4px solid var(--osd-accent)',
-            borderRadius: 10,
-          }}
-        />
+        <div style={{ fontSize: 36, fontWeight: 800 }}>AI 審查發現 1 項問題，請人工確認</div>
+        <div style={{ borderLeft: '5px solid var(--osd-accent)', paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+          <RLine head="1. 未驗證的 returnTo 可導致外部導向與腳本執行">
+            <span style={{ color: '#7ee2a8', fontWeight: 800 }}>（已確認）</span>
+          </RLine>
+          <RLine>
+            <RCode>src/views/RepairManagement/RepairManagement.vue:182</RCode>
+          </RLine>
+          <RLine head="影響：">
+            攻擊者可構造帶有指定 <RCode>returnTo</RCode> 的連結，誘使已登入使用者完成案件編輯後跳至釣魚網站；若瀏覽器執行{' '}
+            <RCode>javascript:</RCode> 導航，腳本可能在應用程式來源取得使用者頁面權限……
+          </RLine>
+          <RLine head="修正：">
+            不要將未驗證的 query 值直接交給 <RCode>window.location.href</RCode>。優先使用固定的 route name 或來源白名單。
+          </RLine>
+        </div>
+        <RLine head="範圍：">上一次成功建置（6457db0e）→ HEAD，1 個檔案。</RLine>
+      </>
+    }
+    thumb={
+      <>
+        <img src={evidenceDev} alt="develop_20261217.5 的 AI 審查報告原始畫面" style={{ display: 'block', width: '100%' }} />
+        <ThumbBox left="0.4%" top="55%" width="99%" height="23%" />
       </>
     }
     points={[
@@ -1100,57 +1214,45 @@ const EvidenceDev: Page = () => (
   />
 );
 
-// 截圖上的編號框：位置用截圖寬高的百分比
-const Mark = ({ n, left, top, width, height }: { n: string; left: string; top: string; width: string; height: string }) => (
-  <div
-    style={{
-      position: 'absolute',
-      left,
-      top,
-      width,
-      height,
-      border: '4px solid var(--osd-accent)',
-      borderRadius: 8,
-    }}
-  >
-    <span
-      style={{
-        position: 'absolute',
-        right: -4,
-        top: -4,
-        transform: 'translateY(-100%)',
-        background: 'var(--osd-accent)',
-        color: '#fff',
-        fontSize: 22,
-        fontWeight: 800,
-        padding: '0 10px',
-        borderRadius: '6px 6px 0 0',
-      }}
-    >
-      {n}
-    </span>
-  </div>
-);
-
 const EvidenceTest: Page = () => (
-  <EvidencePage
+  <QuotePage
     n={2}
     phase="測試"
     stage="review"
     title="release 第一次跑測試閘道：1 項沒過，STAGE 部署就被擋下"
-    shot={
-      <div style={{ position: 'relative' }}>
-        <img src={evidenceTest} alt="release_20261217.1 的審查報告" style={{ display: 'block', width: '100%' }} />
-        <Mark n="①" left="0.3%" top="0.3%" width="37%" height="5.4%" />
-        <Mark n="①" left="0.3%" top="23.6%" width="76%" height="3%" />
-        <Mark n="②" left="0.3%" top="38%" width="99%" height="22.5%" />
-        <Mark n="③" left="0.3%" top="62%" width="99%" height="22%" />
-      </div>
+    quote={
+      <>
+        <div style={{ fontSize: 34, fontWeight: 800 }}>
+          <Badge n="①" />
+          已阻擋 Stage 部署：1 項自動檢查或自動測試未通過
+        </div>
+        <RLine head="執行結果：">總計 102｜通過 101｜失敗 1</RLine>
+        <RLine>❌ 共用模組與規則回歸測試：通過 29／失敗 1</RLine>
+        <RLine head={<><Badge n="②" />develop 審查問題的追蹤</>} />
+        <RLine>
+          [尚未確認]（高）未驗證的 returnTo 可導致外部導向與腳本執行 — <RCode>RepairManagement.vue:182</RCode>
+        </RLine>
+        <RLine head={<><Badge n="③" />已由測試證實的失敗（事實）</>} />
+        <RLine>
+          <RCode>eslint-rules/layer-boundaries.test.mjs</RCode>：detected duplicate test case
+        </RLine>
+        <RLine head="AI 推測的可能根本原因（推測，需開發者驗證）" />
+        <RLine>AOAI 沒有提出具體的推測原因，請直接依測試的錯誤堆疊排查。</RLine>
+      </>
+    }
+    thumb={
+      <>
+        <img src={evidenceTest} alt="release_20261217.1 的審查報告原始畫面" style={{ display: 'block', width: '100%' }} />
+        <ThumbBox left="0.3%" top="0.3%" width="37%" height="5.4%" />
+        <ThumbBox left="0.3%" top="23.6%" width="76%" height="3%" />
+        <ThumbBox left="0.3%" top="38%" width="99%" height="22.5%" />
+        <ThumbBox left="0.3%" top="62%" width="99%" height="22%" />
+      </>
     }
     points={[
-      { lead: '① 由測試決定', text: '102 項測試 1 項沒過，STAGE 部署直接擋下' },
-      { lead: '② 追蹤', text: 'develop 找到、還沒確認的問題，到 release 再列一次' },
-      { lead: '③ 分開寫', text: '「測試證實的事實」和「AI 推測」分開列' },
+      { lead: '① 由測試決定', text: '1 項沒過，STAGE 部署直接擋下' },
+      { lead: '② 追蹤', text: 'develop 還沒確認的問題，到 release 再列一次' },
+      { lead: '③ 分開寫', text: '測試證實的事實和 AI 推測分開列' },
     ]}
     source={{ build: 'release_20261217.1', date: '2026-12-17', commit: 'a3335d8' }}
   />
@@ -1522,8 +1624,8 @@ AI 連不上的時候，也不會卡住部署，但報告會清楚寫「審查�
 重點是：這個修改 commit 的時候，secretlint、ESLint、資安測試、型別檢查，全部都過了。
 前面幾層都沒擋到，最後是 AI 審查抓到的。這就是第四頁講的，AI 審查是最後一道防線。
 
-【指框起來的那一條】
-大家看框起來的這一條。
+【指左邊的報告摘錄】
+左邊是 AI 報告的原文摘錄，右上角是原始畫面，框起來的地方就是這一段。
 
 【指下面第一點】
 第一，已確認。

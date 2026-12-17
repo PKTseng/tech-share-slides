@@ -1306,17 +1306,17 @@ const EvidenceDeploy: Page = () => (
             <Badge n="③" />
             Commit
           </b>
-          <RCode>47205ca7189e775f9c996fd0e180a18d942e1494</RCode>
+          <RCode>714f31888b71f079e40a90cd5474c22a7dff9d5b</RCode>
           <b>
             <Badge n="③" />
             建置編號
           </b>
-          <RCode>release_20261217.2</RCode>
+          <RCode>release_20261218.1</RCode>
           <b>
             <Badge n="②" />
             AI Code Review
           </b>
-          <span>⚠️ 有待確認項目（未阻擋）</span>
+          <span>✅ 沒有發現問題</span>
           <b>
             <Badge n="①" />
             驗證內容
@@ -1329,16 +1329,16 @@ const EvidenceDeploy: Page = () => (
     }
     thumb={
       <>
-        <img src={evidenceDeploy} alt="release_20261217.2 部署到 STAGE 後的驗證報告原始畫面" style={{ display: 'block', width: '100%' }} />
+        <img src={evidenceDeploy} alt="release_20261218.1 部署到 STAGE 後的驗證報告原始畫面" style={{ display: 'block', width: '100%' }} />
         <ThumbBox left="0.5%" top="16%" width="60%" height="82%" />
       </>
     }
     points={[
       { lead: '① 自動驗證', text: '部署後檢查首頁和主程式都能載入' },
-      { lead: '② 同一份報告', text: 'AI 結論一起列出，只提醒、不阻擋' },
+      { lead: '② 同一份報告', text: 'AI 審查結論一起列出，這次沒有發現問題' },
       { lead: '③ 可回查', text: '附建置編號和 commit，可查回是哪次修改' },
     ]}
-    source={{ build: 'release_20261217.2', date: '2026-12-17', commit: '47205ca', url: buildUrl(239180) }}
+    source={{ build: 'release_20261218.1', date: '2026-12-18', commit: '714f318', url: buildUrl(239190) }}
   />
 );
 
@@ -1746,8 +1746,8 @@ develop 那時候 AI 找到、但還沒有人確認的問題，到了 release �
   // 13 實際運行紀錄：部署
   `【換頁】
 最後一份紀錄，是部署完的報告。
-上一頁 release 被擋之後，我修好那個測試，重新跑了一次 release。
-這是 12 月 17 號第二次 release，建置編號 release_20261217.2，這次四組測試全部通過，部署到 STAGE。
+上一頁 release 被擋之後，我修好那個測試；AI 在 develop 提出的幾個問題，也都修正並登記了。
+這是 12 月 18 號的 release，建置編號 release_20261218.1，四組測試全部通過，部署到 STAGE。
 
 【指 ①】
 第一，自動驗證。
@@ -1757,7 +1757,8 @@ develop 那時候 AI 找到、但還沒有人確認的問題，到了 release �
 【指 ②】
 第二，同一份報告。
 部署結果和 AI 審查的結論，放在同一份報告裡。
-AI 這欄寫的是「有待確認項目，未阻擋」，跟前面講的一樣：AI 只提醒，不擋部署。
+這次 AI 這欄是「沒有發現問題」，因為前面提出的問題都處理完了。
+如果有待確認的項目，這欄會寫「有待確認項目，未阻擋」：AI 只提醒，不擋部署。
 
 【指 ③】
 第三，可回查。

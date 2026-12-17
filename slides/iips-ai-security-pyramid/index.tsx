@@ -1,7 +1,8 @@
-import { type DesignSystem, ImagePlaceholder, type Page, type SlideMeta, useSlidePageNumber } from '@open-slide/core';
+import { type DesignSystem, type Page, type SlideMeta, useSlidePageNumber } from '@open-slide/core';
 import type { CSSProperties, ReactNode } from 'react';
 import evidenceDev from './assets/evidence-dev.png';
 import evidenceDeploy from './assets/evidence-deploy.png';
+import evidenceTest from './assets/evidence-test.png';
 
 export const design: DesignSystem = {
   palette: { bg: '#ffffff', text: '#1a1a1a', accent: '#d8737b' },
@@ -992,7 +993,6 @@ const Deploy: Page = () => (
 
 // 截圖的出處：主管可以照建置編號回 Azure DevOps 查
 type Evidence = { build: string; date: string; commit: string };
-const PENDING: Evidence = { build: '待補', date: '待補', commit: '待補' };
 
 const EvidencePage = ({
   n,
@@ -1100,19 +1100,59 @@ const EvidenceDev: Page = () => (
   />
 );
 
+// 截圖上的編號框：位置用截圖寬高的百分比
+const Mark = ({ n, left, top, width, height }: { n: string; left: string; top: string; width: string; height: string }) => (
+  <div
+    style={{
+      position: 'absolute',
+      left,
+      top,
+      width,
+      height,
+      border: '4px solid var(--osd-accent)',
+      borderRadius: 8,
+    }}
+  >
+    <span
+      style={{
+        position: 'absolute',
+        right: -4,
+        top: -4,
+        transform: 'translateY(-100%)',
+        background: 'var(--osd-accent)',
+        color: '#fff',
+        fontSize: 22,
+        fontWeight: 800,
+        padding: '0 10px',
+        borderRadius: '6px 6px 0 0',
+      }}
+    >
+      {n}
+    </span>
+  </div>
+);
+
 const EvidenceTest: Page = () => (
   <EvidencePage
     n={2}
     phase="測試"
     stage="review"
-    title="release 先跑四組測試，沒過就擋下 STAGE，AI 幫忙找原因"
-    shot={<ImagePlaceholder hint="release 執行：測試結果和 AI 診斷" width={1140} height={640} />}
+    title="release 第一次跑測試閘道：1 項沒過，STAGE 部署就被擋下"
+    shot={
+      <div style={{ position: 'relative' }}>
+        <img src={evidenceTest} alt="release_20261217.1 的審查報告" style={{ display: 'block', width: '100%' }} />
+        <Mark n="①" left="0.3%" top="0.3%" width="37%" height="5.4%" />
+        <Mark n="①" left="0.3%" top="23.6%" width="76%" height="3%" />
+        <Mark n="②" left="0.3%" top="38%" width="99%" height="22.5%" />
+        <Mark n="③" left="0.3%" top="62%" width="99%" height="22%" />
+      </div>
+    }
     points={[
-      { lead: '由測試決定', text: '四組測試有一組沒過，就擋下 STAGE 部署' },
-      { lead: '分開寫', text: '「測試證實的事實」和「AI 推測的原因」分開列' },
-      { lead: '追蹤', text: 'develop 找到的問題，到 release 還沒處理會警告' },
+      { lead: '① 由測試決定', text: '102 項測試 1 項沒過，STAGE 部署直接擋下' },
+      { lead: '② 追蹤', text: 'develop 找到、還沒確認的問題，到 release 再列一次' },
+      { lead: '③ 分開寫', text: '「測試證實的事實」和「AI 推測」分開列' },
     ]}
-    source={PENDING}
+    source={{ build: 'release_20261217.1', date: '2026-12-17', commit: 'a3335d8' }}
   />
 );
 
@@ -1501,21 +1541,27 @@ AI 指出是哪個檔案、第幾行，因為有程式碼當證據，所以標�
   // 11 實際運行紀錄：測試
   `【換頁】
 第二份紀錄，是推上 release 的時候。
-這是（待補）實際跑的紀錄，建置編號（待補）。
+這是 12 月 17 號的 release，建置編號 release_20261217.1。
+這也是 release 第一次真的跑這個測試閘道，結果它就擋下了一次部署。
 
-【指右邊第一點】
+【指框 ①】
 第一，由測試決定。
-release 會先跑四組程式測試，只要有一組沒過，就擋下 STAGE 部署。
-這邊要特別說清楚：擋 STAGE 的是測試，不是 AI。
+release 會先跑四組程式測試，總共 102 項，這次有 1 項沒過。
+大家看最上面：「已阻擋 Stage 部署」。只要有一項沒過，就不會部署到 STAGE。
+這邊要特別說清楚：擋下來的是測試，不是 AI。
 
-【指右邊第二點】
-第二，分開寫。
-測試失敗的時候，AI 會推測原因。
-大家看報告，「測試證實的事實」跟「AI 推測的原因」是分開列的，不會把 AI 的猜測當成結論。
+【指框 ②】
+第二，追蹤。
+develop 那時候 AI 找到、但還沒有人確認的問題，到了 release 會再列一次。
+第一條就是上一頁那個 returnTo 的問題。
+它已經 revert 了，但還沒有人登記確認，所以系統會一直提醒，直到有人處理。
 
-【指右邊第三點】
-第三，追蹤。
-develop 那時候找到的問題，到了 release 還沒人處理，報告會提出警告。`,
+【指框 ③】
+第三，分開寫。
+「已由測試證實的失敗」是事實：哪一個測試、錯誤訊息是什麼。
+下面「AI 推測的可能根本原因」是推測，標明需要開發者驗證。
+這次 AI 也老實說，它沒有具體的推測，請直接看測試的錯誤。
+這樣看報告的人，不會把 AI 的猜測當成結論。`,
   // 12 實際運行紀錄：部署
   `【換頁】
 最後一份紀錄，是部署完的報告。

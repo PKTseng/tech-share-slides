@@ -992,7 +992,31 @@ const Deploy: Page = () => (
 // ── 10–12 實際運行紀錄（證據頁）──────────────────────────
 
 // 截圖的出處：主管可以照建置編號回 Azure DevOps 查
-type Evidence = { build: string; date: string; commit: string };
+type Evidence = { build: string; date: string; commit: string; url: string };
+
+// 原始報告的連結：簡報時點了直接開 Azure DevOps 那次的執行結果
+const buildUrl = (id: number) => `https://dev.azure.com/FET-IDTT/prod-iips/_build/results?buildId=${id}`;
+
+const ReportLink = ({ href, size = 22 }: { href: string; size?: number }) => (
+  <a
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+    style={{
+      display: 'inline-block',
+      padding: '6px 18px',
+      borderRadius: 999,
+      background: 'var(--osd-accent)',
+      color: '#fff',
+      fontSize: size,
+      fontWeight: 800,
+      textDecoration: 'none',
+      whiteSpace: 'nowrap',
+    }}
+  >
+    在 Azure DevOps 開啟原始報告 ↗
+  </a>
+);
 
 const EvidencePage = ({
   n,
@@ -1028,6 +1052,9 @@ const EvidencePage = ({
               {p.text}
             </Point>
           ))}
+        </div>
+        <div style={{ marginTop: 36 }}>
+          <ReportLink href={source.url} size={24} />
         </div>
       </div>
       <Source>
@@ -1221,8 +1248,16 @@ const QuotePage = ({
     </div>
     <div style={{ position: 'absolute', left: 1260, right: PAD, top: 262 }}>
       <div style={{ fontSize: 20, color: muted, marginBottom: 8 }}>原始畫面（框起處即左邊摘錄）</div>
-      <div style={{ position: 'relative', border: `2px solid ${faint}`, borderRadius: 8, overflow: 'hidden' }}>
+      <a
+        href={source.url}
+        target="_blank"
+        rel="noopener noreferrer"
+        style={{ display: 'block', position: 'relative', border: `2px solid ${faint}`, borderRadius: 8, overflow: 'hidden' }}
+      >
         {thumb}
+      </a>
+      <div style={{ marginTop: 14 }}>
+        <ReportLink href={source.url} />
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 20, marginTop: 30 }}>
         {points.map((p) => (
@@ -1277,7 +1312,7 @@ const EvidenceDev: Page = () => (
       { lead: '只提醒', text: '不擋部署，請工程師確認或登記誤報' },
       { lead: '範圍', text: '只審查上次成功建置到這次的 1 個檔案' },
     ]}
-    source={{ build: 'develop_20261217.5', date: '2026-12-17', commit: 'ca87ad6（為示範刻意埋入，已 revert）' }}
+    source={{ build: 'develop_20261217.5', date: '2026-12-17', commit: 'ca87ad6（為示範刻意埋入，已 revert）', url: buildUrl(239145) }}
   />
 );
 
@@ -1321,7 +1356,7 @@ const EvidenceTest: Page = () => (
       { lead: '② 追蹤', text: 'develop 還沒確認的問題，到 release 再列一次' },
       { lead: '③ 分開寫', text: '測試證實的事實和 AI 推測分開列' },
     ]}
-    source={{ build: 'release_20261217.1', date: '2026-12-17', commit: 'a3335d8' }}
+    source={{ build: 'release_20261217.1', date: '2026-12-17', commit: 'a3335d8', url: buildUrl(239164) }}
   />
 );
 
@@ -1344,7 +1379,7 @@ const EvidenceDeploy: Page = () => (
       { lead: '同一份報告', text: '部署結果和 AI 審查結論放在一起' },
       { lead: '可回查', text: '每份報告都附建置編號和 commit' },
     ]}
-    source={{ build: 'release_20261209.1', date: '2026-12-09', commit: 'f2a2e75' }}
+    source={{ build: 'release_20261209.1', date: '2026-12-09', commit: 'f2a2e75', url: buildUrl(234975) }}
   />
 );
 

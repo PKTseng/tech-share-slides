@@ -1,0 +1,89 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Install npm dependencies",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"install"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build slide deck",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"build"
+			],
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Inspect changes before commit",
+			"type": "shell",
+			"command": "git status --short && git diff -- slides/iips-ai-security-pyramid/index.tsx",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Stage requested slide changes",
+			"type": "shell",
+			"command": "git apply --cached <<'PATCH'\ndiff --git a/slides/iips-ai-security-pyramid/index.tsx b/slides/iips-ai-security-pyramid/index.tsx\n--- a/slides/iips-ai-security-pyramid/index.tsx\n+++ b/slides/iips-ai-security-pyramid/index.tsx\n@@ -293,9 +293,8 @@ const Cover: Page = () => (\n       }}\n     >\n       <div style={{ fontSize: 24, fontWeight: 800, color: muted, letterSpacing: '0.08em' }}>今天會講</div>\n-      <Agenda n=\"01\">為什麼今年做前端資安</Agenda>\n-      <Agenda n=\"02\">在 AI Engineer 學到的五層防線</Agenda>\n-      <Agenda n=\"03\">IIPS 前端怎麼一層層落地</Agenda>\n+      <Agenda n=\"01\">在 AI Engineer 學到的五層防線</Agenda>\n+      <Agenda n=\"02\">IIPS 前端怎麼一層層落地</Agenda>\n     </div>\n@@ -949,7 +948,6 @@ export const meta: SlideMeta = {\n \n export default [\n   Cover,\n-  Origin,\n   Channel,\n   Talk,\n@@ -966,11 +964,7 @@ export const notes: (string | undefined)[] = [\n   `大家好，今天分享我怎麼在 IIPS 前端，讓 AI 寫的程式一開始就符合資安規範。\n-今天分三段：為什麼今年做前端資安、我在 AI Engineer 學到的五層防線，以及在 IIPS 怎麼一層層落地。`,\n-  `先講緣起。去年我的技術重心大多放在前端的架構調整和效能優化。\n-到了年底，Peter 在 IDTT 員工大會上一直強調公司的資安，所以今年上半年，我開始針對前端資安做調整。\n-下半年開始把這些做法整合進開發流程，最右邊是做了哪些事。\n-這時候遇到一個問題：大家越來越常用 AI 寫程式，AI 寫得很快，要怎麼讓它寫出來的東西也符合資安規範？我是在 YouTube 的 AI Engineer 頻道找到方向的。`,\n+今天分兩段：AI Engineer 學到的五層防線，以及在 IIPS 怎麼一層層落地。`,\nPATCH",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Stage slide hunks only",
+			"type": "shell",
+			"command": "node -e 'const cp=require(\"child_process\"); const d=cp.execFileSync(\"git\",[\"diff\",\"--unified=0\",\"--\",\"slides/iips-ai-security-pyramid/index.tsx\"],{encoding:\"utf8\"}); const p=d.split(/(?=^@@ )/m); const out=p[0]+p.slice(1).filter(h=>h.includes(\"Agenda n=\")||h.includes(\"Origin\")||h.includes(\"今天分\")).join(\"\"); cp.execFileSync(\"git\",[\"apply\",\"--cached\",\"-\"],{input:out}); console.log(out);'",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Review patch hunks",
+			"type": "shell",
+			"command": "git diff --unified=0 -- slides/iips-ai-security-pyramid/index.tsx",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Check staged slide diff",
+			"type": "shell",
+			"command": "git diff --cached -- slides/iips-ai-security-pyramid/index.tsx && git status --short -- slides/iips-ai-security-pyramid/index.tsx",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Stage slide file changes",
+			"type": "shell",
+			"command": "git add -- slides/iips-ai-security-pyramid/index.tsx && git apply --cached -R <<'PATCH'\ndiff --git a/slides/iips-ai-security-pyramid/index.tsx b/slides/iips-ai-security-pyramid/index.tsx\n--- a/slides/iips-ai-security-pyramid/index.tsx\n+++ b/slides/iips-ai-security-pyramid/index.tsx\n@@ -301 +300 @@ const Cover: Page = () => (\n-      曾伯凱 Ken Tseng · 2026.12\n+      Ken Tseng · 2026.12\nPATCH",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Stage exact slide changes",
+			"type": "shell",
+			"command": "node <<'NODE'\nconst cp = require(\"child_process\");\nconst file = \"slides/iips-ai-security-pyramid/index.tsx\";\nlet source = cp.execFileSync(\"git\", [\"show\", `HEAD:${file}`], { encoding: \"utf8\" });\nconst replacements = [\n  [\n    `      <Agenda n=\"01\">為什麼今年做前端資安</Agenda>\\n      <Agenda n=\"02\">在 AI Engineer 學到的五層防線</Agenda>\\n      <Agenda n=\"03\">IIPS 前端怎麼一層層落地</Agenda>`,\n    `      <Agenda n=\"01\">在 AI Engineer 學到的五層防線</Agenda>\\n      <Agenda n=\"02\">IIPS 前端怎麼一層層落地</Agenda>`,\n  ],\n  [\n    `export default [\\n  Cover,\\n  Origin,\\n  Channel,`,\n    `export default [\\n  Cover,\\n  Channel,`,\n  ],\n  [\n    `今天分三段：為什麼今年做前端資安、我在 AI Engineer 學到的五層防線，以及在 IIPS 怎麼一層層落地。`,\n    `今天分兩段：AI Engineer 學到的五層防線，以及在 IIPS 怎麼一層層落地。`,\n  ],\n  [\n    `  \\`先講緣起。去年我的技術重心大多放在前端的架構調整和效能優化。\\n到了年底，Peter 在 IDTT 員工大會上一直強調公司的資安，所以今年上半年，我開始針對前端資安做調整。\\n下半年開始把這些做法整合進開發流程，最右邊是做了哪些事。\\n這時候遇到一個問題：大家越來越常用 AI 寫程式，AI 寫得很快，要怎麼讓它寫出來的東西也符合資安規範？我是在 YouTube 的 AI Engineer 頻道找到方向的。\\`,\\n`,\n    \"\",\n  ],\n];\nfor (const [before, after] of replacements) {\n  if (!source.includes(before)) throw new Error(\"Expected source text was not found; staging aborted.\");\n  source = source.replace(before, after);\n}\nconst blob = cp.execFileSync(\"git\", [\"hash-object\", \"-w\", \"--stdin\"], { input: source, encoding: \"utf8\" }).trim();\ncp.execFileSync(\"git\", [\"update-index\", \"--cacheinfo\", `100644,${blob},${file}`]);\nconsole.log(`Staged requested slide changes as ${blob}`);\nNODE",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Stage requested hunks",
+			"type": "shell",
+			"command": "git restore --staged -- slides/iips-ai-security-pyramid/index.tsx && printf 'y\\nn\\ny\\ny\\n' | git add -p -- slides/iips-ai-security-pyramid/index.tsx",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Stage precise slide hunks",
+			"type": "shell",
+			"command": "git restore --staged -- slides/iips-ai-security-pyramid/index.tsx && printf 's\\ny\\nn\\ny\\ny\\n' | git add -p -- slides/iips-ai-security-pyramid/index.tsx",
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}

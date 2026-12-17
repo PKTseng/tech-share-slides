@@ -1067,6 +1067,73 @@ const EvidencePage = ({
   </div>
 );
 
+// ── Demo 設計：故意埋的漏洞與觸發流程 ──
+
+// 觸發流程的一步：編號、做了什麼、結果
+const DemoStep = ({ n, what, result, tone }: { n: string; what: string; result: ReactNode; tone: string }) => (
+  <div style={{ display: 'grid', gridTemplateColumns: '48px 1fr', gap: 16, alignItems: 'start' }}>
+    <div
+      style={{
+        width: 44,
+        height: 44,
+        borderRadius: '50%',
+        background: tone,
+        color: '#fff',
+        fontWeight: 900,
+        fontSize: 24,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      {n}
+    </div>
+    <div>
+      <div style={{ fontSize: 28, fontWeight: 800, lineHeight: 1.4 }}>{what}</div>
+      <div style={{ fontSize: 24, color: muted, lineHeight: 1.45, marginTop: 2 }}>{result}</div>
+    </div>
+  </div>
+);
+
+const DemoSetup: Page = () => (
+  <div style={fill}>
+    <Header eyebrow="實際運行紀錄 · Demo 怎麼做" title="Demo：故意埋一個開放式重新導向，看哪一層抓得到" />
+    <FlowTracker active="review" note="實際運行紀錄" />
+    <div style={{ position: 'absolute', left: PAD, top: 262, width: 900, display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <CodeBox label="故意加的這段：src/views/RepairManagement/RepairManagement.vue" size={22}>
+        <div style={{ color: '#8a8a8a' }}>// 其他來源頁面：直接回到 returnTo 指定的網址</div>
+        <div>const returnTo = route.query.returnTo</div>
+        <div>{"if (typeof returnTo === 'string' && returnTo.length > 0) {"}</div>
+        <Bad>{'  window.location.href = returnTo   ← 沒檢查就跳轉'}</Bad>
+        <div>{'  return'}</div>
+        <div>{'}'}</div>
+      </CodeBox>
+      <div style={{ background: panel, borderRadius: 14, padding: '16px 28px', display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <div style={{ fontSize: 26, fontWeight: 800, color: red }}>錯在哪</div>
+        <Bullet size={24}>
+          <Nb>returnTo</Nb> 來自網址參數，誰都能改：<Nb>?returnTo=https://釣魚網站</Nb>，編輯完就被導走
+        </Bullet>
+        <Bullet size={24}>
+          塞 <Nb>javascript:…</Nb> 還能直接執行腳本
+        </Bullet>
+        <Bullet size={24}>違反專案資安規則第 2 節：route.query 不能直接當網址導頁（ASVS 3.7.2）</Bullet>
+      </div>
+    </div>
+    <div style={{ position: 'absolute', left: 1080, right: PAD, top: 262, display: 'flex', flexDirection: 'column', gap: 22 }}>
+      <div style={{ fontSize: 24, fontWeight: 800, color: muted, letterSpacing: '0.06em' }}>觸發流程</div>
+      <DemoStep n="1" what="本機 git commit" tone={green} result="secretlint、ESLint 通過（ESLint 只擋寫死的 javascript: 字串）" />
+      <DemoStep n="2" what="push 到 develop" tone={green} result="Pipeline 自動開始：develop_20261217.5" />
+      <DemoStep n="3" what="Pipeline 自動檢查" tone={green} result="lint、型別檢查、資安測試 通過" />
+      <DemoStep n="4" what="AI 審查抓到，標「已確認」" tone={red} result="報告內容在下一頁" />
+      <DemoStep n="5" what="截圖後 revert" tone={faint} result="commit 56000243 已移除這段程式" />
+    </div>
+    <Banner top={872}>
+      自動檢查全部放行，<Hi>只有 AI 審查抓到</Hi>；後面 release 被擋不是安排的。
+    </Banner>
+    <Footer />
+  </div>
+);
+
 // ── 原文摘錄版：報告文字用大字照抄，右邊放原始截圖縮圖證明出處 ──
 
 const reportBg = '#2b2b2b';
@@ -1329,6 +1396,7 @@ export default [
   AiCall,
   AiWork,
   Deploy,
+  DemoSetup,
   EvidenceDev,
   EvidenceTest,
   EvidenceDeploy,
@@ -1611,36 +1679,53 @@ AI 連不上的時候，也不會卡住部署，但報告會清楚寫「審查�
 最後一點：我已經預留了一個設定，可以讓「AI 確認的嚴重問題」也擋部署。
 但現在還沒有足夠的資料證明 AI 夠準，所以先不打開。
 之後量過誤判的比例，再來決定。`,
-  // 10 實際運行紀錄：開發
+  // 10 Demo 怎麼做
   `【換頁】
-前面講的都是設計。接下來三頁，我直接拿實際跑出來的紀錄給大家看。
+前面講的都是設計。接下來我直接拿實際跑出來的紀錄給大家看。
+先講第一個 demo 是怎麼做的。
 
-這一頁是 12 月 17 號的 develop，建置編號 develop_20261217.5。
-先說清楚：這個問題是我為了今天的分享，故意埋進去的，截完圖就 revert 了。
+【指左邊程式碼】
+我在維修案件管理頁，故意加了這一段。
+意思是：編輯完之後，照網址上的 returnTo 參數跳轉。
+問題在紅色這一行：returnTo 沒有檢查，就直接交給 window.location.href。
 
-我在維修案件管理頁加了一段：編輯完之後，直接照網址參數 returnTo 跳轉。
-這樣別人可以做一個連結，讓使用者編輯完就被導到釣魚網站，甚至塞 javascript: 執行腳本。
+【指「錯在哪」】
+returnTo 是網址參數，誰都能改。
+別人可以傳一個連結，讓使用者編輯完就被導到釣魚網站；
+塞 javascript: 的話，還能直接執行腳本。
+這違反我們資安規則第 2 節，route.query 不能直接拿來導頁。
 
-重點是：這個修改 commit 的時候，secretlint、ESLint、資安測試、型別檢查，全部都過了。
-前面幾層都沒擋到，最後是 AI 審查抓到的。這就是第四頁講的，AI 審查是最後一道防線。
+【指右邊流程，從 1 講到 5】
+1，本機 commit：secretlint、ESLint 都通過。ESLint 只擋寫死在程式裡的 javascript: 字串，這裡是從參數來的，擋不到。
+2，push 到 develop，Pipeline 自動開始跑。
+3，Pipeline 裡的 lint、型別檢查、資安測試，也都通過。
+4，最後是 AI 審查抓到的，標成「已確認」。報告在下一頁。
+5，截完圖，我就把這段 revert 掉了。
+
+【指下面黑色那條】
+前面的自動檢查全部放行，只有 AI 審查抓到。這就是第四頁講的，AI 審查是最後一道防線。
+也先說清楚：故意安排的只有這個漏洞。後面 release 被擋，是真的發生的測試問題，不是安排的。`,
+  // 11 實際運行紀錄：開發
+  `【換頁】
+這是 AI 審查的報告，12 月 17 號的 develop，建置編號 develop_20261217.5。
 
 【指左邊的報告摘錄】
 左邊是 AI 報告的原文摘錄，右上角是原始畫面，框起來的地方就是這一段。
 
-【指下面第一點】
+【指右邊第一點】
 第一，已確認。
 AI 指出是哪個檔案、第幾行，因為有程式碼當證據，所以標成「已確認」。
 它也寫了影響和修正方向：不要把沒驗證過的 query 直接交給 window.location.href。
 
-【指下面第二點】
+【指右邊第二點】
 第二，只提醒。
 報告的標題是「請人工確認」，它不會擋部署。
 工程師確認是問題就排入修正；如果是誤判，就登記在誤報紀錄。
 
-【指下面第三點】
+【指右邊第三點】
 第三，範圍。
 最下面寫了，它只審查上次成功建置到這次的修改，這次只有 1 個檔案。`,
-  // 11 實際運行紀錄：測試
+  // 12 實際運行紀錄：測試
   `【換頁】
 第二份紀錄，是推上 release 的時候。
 這是 12 月 17 號的 release，建置編號 release_20261217.1。
@@ -1664,7 +1749,7 @@ develop 那時候 AI 找到、但還沒有人確認的問題，到了 release �
 下面「AI 推測的可能根本原因」是推測，標明需要開發者驗證。
 這次 AI 也老實說，它沒有具體的推測，請直接看測試的錯誤。
 這樣看報告的人，不會把 AI 的猜測當成結論。`,
-  // 12 實際運行紀錄：部署
+  // 13 實際運行紀錄：部署
   `【換頁】
 最後一份紀錄，是部署完的報告。
 這是 12 月 9 號 release 部署到 STAGE 的紀錄，建置編號 release_20261209.1。
@@ -1689,7 +1774,7 @@ develop 部署到 DEV 的時候，這一欄會寫「未驗證：驗證機器無�
 連不到就老實標「未驗證」，不會被當成通過。
 
 所以前面講的設計，這三頁就是它真的在跑的紀錄。`,
-  // 13 總結
+  // 14 總結
   `【換頁】
 最後總結一下。
 

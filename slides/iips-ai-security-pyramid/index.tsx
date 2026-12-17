@@ -1018,82 +1018,6 @@ const ReportLink = ({ href, size = 22 }: { href: string; size?: number }) => (
   </a>
 );
 
-const EvidencePage = ({
-  n,
-  phase,
-  stage,
-  title,
-  shot,
-  points,
-  source,
-  wide = false,
-}: {
-  n: 1 | 2 | 3;
-  phase: '開發' | '測試' | '部署';
-  stage: Stage;
-  title: string;
-  shot: ReactNode;
-  points: { lead: string; text: ReactNode }[];
-  source: Evidence;
-  // 寬扁的截圖：截圖佔滿整行，重點改放在下方三欄
-  wide?: boolean;
-}) =>
-  wide ? (
-    <div style={fill}>
-      <Header eyebrow={`實際運行紀錄 ${n}/3 · ${phase}`} title={title} />
-      <FlowTracker active={stage} note="實際運行紀錄" />
-      <div style={{ position: 'absolute', left: PAD, right: PAD, top: 270 }}>
-        <div style={{ position: 'relative', borderRadius: 'var(--osd-radius)', overflow: 'hidden', background: panel }}>
-          {shot}
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 48, marginTop: 56 }}>
-          {points.map((p) => (
-            <Point key={p.lead} lead={p.lead} size={28}>
-              {p.text}
-            </Point>
-          ))}
-        </div>
-        <div style={{ marginTop: 36 }}>
-          <ReportLink href={source.url} size={24} />
-        </div>
-      </div>
-      <Source>
-        出處：Azure DevOps · service-iips-frontend · 建置 {source.build} · {source.date} · commit {source.commit}
-      </Source>
-      <Footer />
-    </div>
-  ) : (
-  <div style={fill}>
-    <Header eyebrow={`實際運行紀錄 ${n}/3 · ${phase}`} title={title} />
-    <FlowTracker active={stage} note="實際運行紀錄" />
-    <div
-      style={{
-        position: 'absolute',
-        left: PAD,
-        top: 270,
-        width: 1140,
-        height: 640,
-        background: panel,
-        borderRadius: 'var(--osd-radius)',
-        overflow: 'hidden',
-      }}
-    >
-      {shot}
-    </div>
-    <Col left={1310} top={270} width={490} gap={28}>
-      {points.map((p) => (
-        <Point key={p.lead} lead={p.lead} size={28}>
-          {p.text}
-        </Point>
-      ))}
-    </Col>
-    <Source>
-      出處：Azure DevOps · service-iips-frontend · 建置 {source.build} · {source.date} · commit {source.commit}
-    </Source>
-    <Footer />
-  </div>
-);
-
 // ── Demo 設計：故意埋的漏洞與觸發流程 ──
 
 // 觸發流程的一步：編號、做了什麼、結果
@@ -1213,11 +1137,13 @@ const QuotePage = ({
   thumb,
   points,
   source,
+  label = 'AI 審查報告 · 原文摘錄',
 }: {
   n: 1 | 2 | 3;
   phase: '開發' | '測試' | '部署';
   stage: Stage;
   title: string;
+  label?: string;
   quote: ReactNode;
   thumb: ReactNode;
   points: { lead: string; text: ReactNode }[];
@@ -1243,7 +1169,7 @@ const QuotePage = ({
         gap: 18,
       }}
     >
-      <div style={{ fontSize: 22, color: '#a8a8a8', letterSpacing: '0.04em' }}>AI 審查報告 · 原文摘錄</div>
+      <div style={{ fontSize: 22, color: '#a8a8a8', letterSpacing: '0.04em' }}>{label}</div>
       {quote}
     </div>
     <div style={{ position: 'absolute', left: 1260, right: PAD, top: 262 }}>
@@ -1361,25 +1287,58 @@ const EvidenceTest: Page = () => (
 );
 
 const EvidenceDeploy: Page = () => (
-  <EvidencePage
+  <QuotePage
     n={3}
     phase="部署"
     stage="deploy"
-    wide
     title="部署完自動驗證，結果和 AI 結論寫成同一份報告"
-    shot={
-      <img
-        src={evidenceDeploy}
-        alt="release_20261209.1 部署到 STAGE 後的驗證報告"
-        style={{ display: 'block', width: '100%' }}
-      />
+    label="部署後報告（post-deploy）· 原文摘錄"
+    quote={
+      <>
+        <div style={{ fontSize: 40, fontWeight: 800 }}>
+          部署結果（stage）：<span style={{ color: '#7ee2a8' }}>✅ 網站正常</span>
+        </div>
+        <div style={{ fontSize: 30, fontWeight: 800 }}>下一步：無須額外處理。</div>
+        <div style={{ display: 'grid', gridTemplateColumns: '290px 1fr', rowGap: 14, columnGap: 20, fontSize: 27, lineHeight: 1.45, marginTop: 8 }}>
+          <b>網址</b>
+          <RCode>https://iips-stag.fareastone.com.tw</RCode>
+          <b>
+            <Badge n="③" />
+            Commit
+          </b>
+          <RCode>47205ca7189e775f9c996fd0e180a18d942e1494</RCode>
+          <b>
+            <Badge n="③" />
+            建置編號
+          </b>
+          <RCode>release_20261217.2</RCode>
+          <b>
+            <Badge n="②" />
+            AI Code Review
+          </b>
+          <span>⚠️ 有待確認項目（未阻擋）</span>
+          <b>
+            <Badge n="①" />
+            驗證內容
+          </b>
+          <span>
+            首頁 HTTP 200，主程式 <RCode>/assets/index-DliBHNHC.js</RCode> HTTP 200
+          </span>
+        </div>
+      </>
+    }
+    thumb={
+      <>
+        <img src={evidenceDeploy} alt="release_20261217.2 部署到 STAGE 後的驗證報告原始畫面" style={{ display: 'block', width: '100%' }} />
+        <ThumbBox left="0.5%" top="16%" width="60%" height="82%" />
+      </>
     }
     points={[
-      { lead: '自動驗證', text: '部署後檢查首頁和主程式能不能載入' },
-      { lead: '同一份報告', text: '部署結果和 AI 審查結論放在一起' },
-      { lead: '可回查', text: '每份報告都附建置編號和 commit' },
+      { lead: '① 自動驗證', text: '部署後檢查首頁和主程式都能載入' },
+      { lead: '② 同一份報告', text: 'AI 結論一起列出，只提醒、不阻擋' },
+      { lead: '③ 可回查', text: '附建置編號和 commit，可查回是哪次修改' },
     ]}
-    source={{ build: 'release_20261209.1', date: '2026-12-09', commit: 'f2a2e75', url: buildUrl(234975) }}
+    source={{ build: 'release_20261217.2', date: '2026-12-17', commit: '47205ca', url: buildUrl(239180) }}
   />
 );
 
@@ -1787,28 +1746,29 @@ develop 那時候 AI 找到、但還沒有人確認的問題，到了 release �
   // 13 實際運行紀錄：部署
   `【換頁】
 最後一份紀錄，是部署完的報告。
-這是 12 月 9 號 release 部署到 STAGE 的紀錄，建置編號 release_20261209.1。
+上一頁 release 被擋之後，我修好那個測試，重新跑了一次 release。
+這是 12 月 17 號第二次 release，建置編號 release_20261217.2，這次四組測試全部通過，部署到 STAGE。
 
-【指下面第一點】
+【指 ①】
 第一，自動驗證。
 部署完，Pipeline 會自動檢查網站首頁和主程式能不能正常載入。
-大家看最下面一行，首頁和主程式都回 HTTP 200，所以判定「網站正常」。
+首頁和主程式都回 HTTP 200，所以判定「網站正常」。
 
-【指下面第二點】
+【指 ②】
 第二，同一份報告。
 部署結果和 AI 審查的結論，放在同一份報告裡。
-這次 AI 寫的是「有待改善的問題，未阻擋」，跟前面講的一樣：AI 只提醒，不擋部署。
+AI 這欄寫的是「有待確認項目，未阻擋」，跟前面講的一樣：AI 只提醒，不擋部署。
 
-【指下面第三點】
+【指 ③】
 第三，可回查。
 每份報告都附建置編號和 commit，出了問題可以一路查回是哪一次修改。
 
 【補充，被問到再講】
-develop 部署到 DEV 的時候，這一欄會寫「未驗證：驗證機器無法連線」。
+develop 部署到 DEV 的時候，驗證那一欄會寫「未驗證：驗證機器無法連線」。
 因為 DEV 外網依資安規定關閉，驗證機器連不到。
 連不到就老實標「未驗證」，不會被當成通過。
 
-所以前面講的設計，這三頁就是它真的在跑的紀錄。`,
+所以前面講的設計，這幾頁就是它真的在跑的紀錄。`,
   // 14 總結
   `【換頁】
 最後總結一下。

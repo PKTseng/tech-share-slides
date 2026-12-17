@@ -1,4 +1,4 @@
-import { type DesignSystem, type Page, type SlideMeta, useSlidePageNumber } from '@open-slide/core';
+import { type DesignSystem, ImagePlaceholder, type Page, type SlideMeta, useSlidePageNumber } from '@open-slide/core';
 import type { CSSProperties, ReactNode } from 'react';
 import asset20261217171442 from './assets/螢幕擷取畫面 2026-12-17 171442.png';
 
@@ -328,7 +328,8 @@ const Cover: Page = () => (
       <Agenda n="01">為什麼需要 AI 審查</Agenda>
       <Agenda n="02">五層防線：AI 審查放在哪</Agenda>
       <Agenda n="03">照流程走一遍：本機開發 → AI 審查 → 部署</Agenda>
-      <Agenda n="04">總結</Agenda>
+      <Agenda n="04">實際運行紀錄</Agenda>
+      <Agenda n="05">總結</Agenda>
     </div>
     <div style={{ position: 'absolute', left: PAD + 40, bottom: 110, fontSize: 30, color: muted }}>
       曾伯凱 Ken Tseng · 2026.12
@@ -987,7 +988,109 @@ const Deploy: Page = () => (
   </div>
 );
 
-// ── 10 總結 ─────────────────────────────────────────────
+// ── 10–12 實際運行紀錄（證據頁）──────────────────────────
+
+// 截圖的出處：主管可以照建置編號回 Azure DevOps 查
+type Evidence = { build: string; date: string; commit: string };
+const PENDING: Evidence = { build: '待補', date: '待補', commit: '待補' };
+
+const EvidencePage = ({
+  n,
+  phase,
+  stage,
+  title,
+  shot,
+  points,
+  source,
+}: {
+  n: 1 | 2 | 3;
+  phase: '開發' | '測試' | '部署';
+  stage: Stage;
+  title: string;
+  shot: ReactNode;
+  points: { lead: string; text: ReactNode }[];
+  source: Evidence;
+}) => (
+  <div style={fill}>
+    <Header eyebrow={`實際運行紀錄 ${n}/3 · ${phase}`} title={title} />
+    <FlowTracker active={stage} note="實際運行紀錄" />
+    <div
+      style={{
+        position: 'absolute',
+        left: PAD,
+        top: 270,
+        width: 1140,
+        height: 640,
+        background: panel,
+        borderRadius: 'var(--osd-radius)',
+        overflow: 'hidden',
+      }}
+    >
+      {shot}
+    </div>
+    <Col left={1310} top={270} width={490} gap={28}>
+      {points.map((p) => (
+        <Point key={p.lead} lead={p.lead} size={28}>
+          {p.text}
+        </Point>
+      ))}
+    </Col>
+    <Source>
+      出處：Azure DevOps · service-iips-frontend · 建置 {source.build} · {source.date} · commit {source.commit}
+    </Source>
+    <Footer />
+  </div>
+);
+
+const EvidenceDev: Page = () => (
+  <EvidencePage
+    n={1}
+    phase="開發"
+    stage="review"
+    title="develop 每次 push，AI 都會審查，並標出每個問題有多少把握"
+    shot={<ImagePlaceholder hint="develop 執行的 AI 審查報告：有抓到問題，看得到已確認／待確認" width={1140} height={640} />}
+    points={[
+      { lead: '分級', text: '每個問題標「已確認／待確認／建議」' },
+      { lead: '只提醒', text: 'develop 不擋部署，人確認後再處理' },
+      { lead: '範圍', text: '只審查上次成功建置到這次的修改' },
+    ]}
+    source={PENDING}
+  />
+);
+
+const EvidenceTest: Page = () => (
+  <EvidencePage
+    n={2}
+    phase="測試"
+    stage="review"
+    title="release 先跑四組測試，沒過就擋下 STAGE，AI 幫忙找原因"
+    shot={<ImagePlaceholder hint="release 執行：測試結果和 AI 診斷" width={1140} height={640} />}
+    points={[
+      { lead: '由測試決定', text: '四組測試有一組沒過，就擋下 STAGE 部署' },
+      { lead: '分開寫', text: '「測試證實的事實」和「AI 推測的原因」分開列' },
+      { lead: '追蹤', text: 'develop 找到的問題，到 release 還沒處理會警告' },
+    ]}
+    source={PENDING}
+  />
+);
+
+const EvidenceDeploy: Page = () => (
+  <EvidencePage
+    n={3}
+    phase="部署"
+    stage="deploy"
+    title="部署完自動驗證，結果和 AI 結論寫成同一份報告"
+    shot={<ImagePlaceholder hint="post-deploy 報告：驗證成功的那一次" width={1140} height={640} />}
+    points={[
+      { lead: '自動驗證', text: '部署後檢查首頁和主程式能不能載入' },
+      { lead: '同一份報告', text: '部署結果和 AI 審查結論放在一起' },
+      { lead: '可回查', text: '每份報告都附建置編號和 commit' },
+    ]}
+    source={PENDING}
+  />
+);
+
+// ── 13 總結 ─────────────────────────────────────────────
 
 const SummaryRow = ({ n, name, children }: { n: string; name: string; children: ReactNode }) => (
   <div
@@ -1035,6 +1138,9 @@ export default [
   AiCall,
   AiWork,
   Deploy,
+  EvidenceDev,
+  EvidenceTest,
+  EvidenceDeploy,
   Takeaways,
 ] satisfies Page[];
 
@@ -1048,10 +1154,11 @@ export const notes: (string | undefined)[] = [
 做成一個會幫忙審查程式的 AI，我叫它 AI Code Review Agent。
 
 【指右邊議程】
-今天大概分四個部分：
+今天大概分五個部分：
 第一，為什麼需要 AI 來審查；
 第二，AI 審查在整個防線裡面，放在哪個位置；
 第三，我會照實際的流程走一遍，從本機開發、到 Pipeline 裡的 AI 審查、再到部署；
+第四，看幾份實際跑出來的紀錄，證明它真的在運作；
 最後做個總結。
 好，那我們開始。`,
   // 02 緣起
@@ -1218,6 +1325,13 @@ secretlint，檢查有沒有不小心把金鑰、密碼寫進程式；
 ESLint，檢查有沒有用到危險的寫法，像 v-html、eval。
 只要有一個不過，commit 就失敗，程式根本送不出去。
 
+【可選現場示範，約 30 秒：切到 VS Code】
+我直接示範一次。
+【在程式裡寫一行假的金鑰，執行 git commit】
+大家看，commit 被 secretlint 擋下來了，它告訴我哪一行有金鑰。
+【把那行刪掉】
+刪掉之後，commit 就過了。這一關完全在自己的電腦上，幾秒鐘就跑完。
+
 【指下面黑色那條】
 這兩關都過了，才會 push 上去，進入下一段：Pipeline 裡的 AI 審查。`,
   // 07 ② AI 審查：AI 怎麼被呼叫
@@ -1306,7 +1420,62 @@ AI 連不上的時候，也不會卡住部署，但報告會清楚寫「審查�
 最後一點：我已經預留了一個設定，可以讓「AI 確認的嚴重問題」也擋部署。
 但現在還沒有足夠的資料證明 AI 夠準，所以先不打開。
 之後量過誤判的比例，再來決定。`,
-  // 10 總結
+  // 10 實際運行紀錄：開發
+  `【換頁】
+前面講的都是設計。接下來三頁，我直接拿實際跑出來的紀錄給大家看。
+這是（待補）實際跑的紀錄，建置編號（待補），大家之後可以自己去 Azure DevOps 對。
+
+上面亮的是「AI 審查」，這一頁是推上 develop 的時候。
+
+【指右邊第一點】
+第一，分級。
+大家看截圖，AI 找到的每個問題，都標了「已確認」或「待確認」。
+已確認的，有程式碼當證據；待確認的，要人再補資料或實際測試。
+
+【指右邊第二點】
+第二，只提醒。
+在 develop，AI 找到問題不會擋部署，人確認之後再處理。
+
+【指右邊第三點】
+第三，範圍。
+它只審查上次成功建置到這次的修改，不是每次都把整個專案重看一遍。`,
+  // 11 實際運行紀錄：測試
+  `【換頁】
+第二份紀錄，是推上 release 的時候。
+這是（待補）實際跑的紀錄，建置編號（待補）。
+
+【指右邊第一點】
+第一，由測試決定。
+release 會先跑四組程式測試，只要有一組沒過，就擋下 STAGE 部署。
+這邊要特別說清楚：擋 STAGE 的是測試，不是 AI。
+
+【指右邊第二點】
+第二，分開寫。
+測試失敗的時候，AI 會推測原因。
+大家看報告，「測試證實的事實」跟「AI 推測的原因」是分開列的，不會把 AI 的猜測當成結論。
+
+【指右邊第三點】
+第三，追蹤。
+develop 那時候找到的問題，到了 release 還沒人處理，報告會提出警告。`,
+  // 12 實際運行紀錄：部署
+  `【換頁】
+最後一份紀錄，是部署完的報告。
+這是（待補）實際跑的紀錄，建置編號（待補）。
+
+【指右邊第一點】
+第一，自動驗證。
+部署完，Pipeline 會自動檢查網站首頁和主程式能不能正常載入。
+
+【指右邊第二點】
+第二，同一份報告。
+部署結果和 AI 審查的結論，放在同一份報告裡，看一份就知道這次上了什麼、AI 說了什麼。
+
+【指右邊第三點】
+第三，可回查。
+每份報告都附建置編號和 commit，出了問題可以一路查回是哪一次修改。
+
+所以前面講的設計，這三頁就是它每天真的在跑的紀錄。`,
+  // 13 總結
   `【換頁】
 最後總結一下。
 

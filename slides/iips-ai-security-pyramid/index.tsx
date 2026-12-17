@@ -1,5 +1,7 @@
 import { type DesignSystem, type Page, type SlideMeta, useSlidePageNumber } from '@open-slide/core';
 import type { CSSProperties, ReactNode } from 'react';
+import asset20261217171442 from './assets/螢幕擷取畫面 2026-12-17 171442.png';
+
 
 export const design: DesignSystem = {
   palette: { bg: '#ffffff', text: '#1a1a1a', accent: '#d8737b' },
@@ -17,6 +19,9 @@ const faint = '#c4c4c4';
 const pinkSoft = '#fbeef0';
 const panel = '#f6f6f4';
 const mono = 'Consolas, "SF Mono", Menlo, monospace';
+const red = '#c0392b';
+const amber = '#b9770e';
+const green = '#2f7d68';
 
 const PAD = 120;
 
@@ -47,7 +52,7 @@ const Footer = () => {
         color: faint,
       }}
     >
-      <span>讓 AI 寫的程式，一開始就符合資安規範</span>
+      <span>把 AOAI 接進 Pipeline：IIPS 的 AI Code Review Agent</span>
       <span>
         {String(current).padStart(2, '0')} / {String(total).padStart(2, '0')}
       </span>
@@ -65,9 +70,54 @@ const Header = ({ eyebrow, title }: { eyebrow: string; title: string }) => (
   </div>
 );
 
+// 頁面上方的流程位置標示：整個流程分三段，每頁只亮自己那一段
+type Stage = 'local' | 'review' | 'deploy';
+const STAGES: { id: Stage; n: string; label: string }[] = [
+  { id: 'local', n: '①', label: '本機開發' },
+  { id: 'review', n: '②', label: 'Pipeline：AI 審查' },
+  { id: 'deploy', n: '③', label: 'Pipeline：部署' },
+];
+const FlowTracker = ({ active, note }: { active?: Stage; note?: string }) => (
+  <div
+    style={{
+      position: 'absolute',
+      left: PAD,
+      right: PAD,
+      top: 30,
+      display: 'flex',
+      alignItems: 'center',
+      gap: 14,
+      fontSize: 22,
+      whiteSpace: 'nowrap',
+    }}
+  >
+    {STAGES.map((st, i) => {
+      const on = st.id === active;
+      return (
+        <div key={st.id} style={{ display: 'flex', alignItems: 'center', gap: 14 }}>
+          {i > 0 && <span style={{ color: faint, fontWeight: 900, fontSize: 26 }}>→</span>}
+          <span
+            style={{
+              padding: '6px 20px',
+              borderRadius: 999,
+              border: `2px solid ${on ? 'var(--osd-accent)' : '#d6d6d6'}`,
+              background: on ? 'var(--osd-accent)' : 'transparent',
+              color: on ? '#fff' : '#9a9a9a',
+              fontWeight: 800,
+            }}
+          >
+            {st.n} {st.label}
+          </span>
+        </div>
+      );
+    })}
+    {note && <span style={{ marginLeft: 'auto', color: muted, fontWeight: 700 }}>{note}</span>}
+  </div>
+);
+
 // 可以直接念的重點：粗體開頭＋一句完整說明
-const Point = ({ lead, children }: { lead: string; children: ReactNode }) => (
-  <div style={{ display: 'flex', gap: 18, fontSize: 'var(--osd-size-body)', lineHeight: 1.6 }}>
+const Point = ({ lead, children, size = 30 }: { lead: string; children: ReactNode; size?: number }) => (
+  <div style={{ display: 'flex', gap: 18, fontSize: size, lineHeight: 1.55 }}>
     <span style={{ color: 'var(--osd-accent)', fontWeight: 800, flexShrink: 0 }}>▸</span>
     <span>
       <b>{lead}：</b>
@@ -94,45 +144,8 @@ const Col = ({
   </div>
 );
 
-// 右側「專案裡的檔案」面板
-const FilePanel = ({ title = '專案裡的檔案', top = 270, children }: { title?: string; top?: number; children: ReactNode }) => (
-  <div
-    style={{
-      position: 'absolute',
-      left: 1200,
-      right: PAD,
-      top,
-      background: panel,
-      borderRadius: 'var(--osd-radius)',
-      padding: '28px 32px',
-      display: 'flex',
-      flexDirection: 'column',
-      gap: 18,
-    }}
-  >
-    <div style={{ fontSize: 24, fontWeight: 800, color: muted, letterSpacing: '0.06em' }}>{title}</div>
-    {children}
-  </div>
-);
-
-const FileRef = ({ dir, name, desc }: { dir?: string; name: string; desc: string }) => (
-  <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-    {dir && <div style={{ fontFamily: mono, fontSize: 20, color: muted }}>{dir}</div>}
-    <div style={{ fontFamily: mono, fontSize: 22, fontWeight: 700 }}>{name}</div>
-    <div style={{ fontSize: 22, color: '#444', lineHeight: 1.4 }}>{desc}</div>
-  </div>
-);
-
-const FuncRef = ({ task, func, file }: { task: string; func: string; file: string }) => (
-  <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-    <div style={{ fontSize: 24, fontWeight: 700 }}>{task}</div>
-    <div style={{ fontFamily: mono, fontSize: 22, color: 'var(--osd-accent)' }}>{func}</div>
-    <div style={{ fontFamily: mono, fontSize: 19, color: muted }}>{file}</div>
-  </div>
-);
-
 // 程式碼／終端機範例框
-const CodeBox = ({ label, children }: { label: string; children: ReactNode }) => (
+const CodeBox = ({ label, children, size = 22 }: { label: string; children: ReactNode; size?: number }) => (
   <div
     style={{
       background: '#1f1f1f',
@@ -140,7 +153,7 @@ const CodeBox = ({ label, children }: { label: string; children: ReactNode }) =>
       borderRadius: 14,
       padding: '18px 26px',
       fontFamily: mono,
-      fontSize: 22,
+      fontSize: size,
       lineHeight: 1.6,
       whiteSpace: 'pre',
     }}
@@ -151,7 +164,6 @@ const CodeBox = ({ label, children }: { label: string; children: ReactNode }) =>
 );
 const Bad = ({ children }: { children: ReactNode }) => <div style={{ color: '#ff8f8f' }}>{children}</div>;
 const Good = ({ children }: { children: ReactNode }) => <div style={{ color: '#9be39b' }}>{children}</div>;
-const Dim = ({ children }: { children: ReactNode }) => <div style={{ color: '#9a9a9a' }}>{children}</div>;
 
 const Nb = ({ children }: { children: ReactNode }) => <span style={{ whiteSpace: 'nowrap' }}>{children}</span>;
 
@@ -164,13 +176,6 @@ const Bullet = ({ children, size = 28 }: { children: ReactNode; size?: number })
 
 const Source = ({ children }: { children: ReactNode }) => (
   <div style={{ position: 'absolute', left: PAD, top: 945, fontSize: 20, color: muted }}>{children}</div>
-);
-
-const Stat = ({ value, label }: { value: string; label: string }) => (
-  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-    <div style={{ fontSize: 60, fontWeight: 900, color: 'var(--osd-accent)', lineHeight: 1.1 }}>{value}</div>
-    <div style={{ fontSize: 24, color: muted }}>{label}</div>
-  </div>
 );
 
 // 演講頁的概念卡
@@ -191,17 +196,23 @@ const Concept = ({ n, title, children }: { n: string; title: string; children: R
   </div>
 );
 
-// 倒三角每一層：層名＋講者的做法
+// 倒三角每一層：層名＋做法
 const LayerRow = ({
   n,
   name,
   children,
   color = 'var(--osd-accent)',
+  highlight = false,
+  when,
+  example,
 }: {
   n: string;
   name: string;
   children: ReactNode;
   color?: string;
+  highlight?: boolean;
+  when?: string;
+  example?: string;
 }) => (
   <div
     style={{
@@ -209,15 +220,23 @@ const LayerRow = ({
       gridTemplateColumns: '170px 1fr',
       gap: 20,
       alignItems: 'baseline',
-      paddingBottom: 14,
-      borderBottom: `2px solid ${panel}`,
+      padding: highlight ? '12px 16px' : '0 0 14px',
+      borderBottom: highlight ? 'none' : `2px solid ${panel}`,
+      background: highlight ? pinkSoft : 'transparent',
+      borderRadius: highlight ? 12 : 0,
       color: 'var(--osd-text)',
     }}
   >
     <div style={{ fontSize: 26, fontWeight: 800 }}>
       <span style={{ color }}>{n}</span> {name}
+      {when && <div style={{ fontSize: 19, fontWeight: 700, color: muted, marginTop: 2 }}>{when}</div>}
     </div>
-    <div style={{ fontSize: 24, lineHeight: 1.5 }}>{children}</div>
+    <div style={{ fontSize: 24, lineHeight: 1.5 }}>
+      {children}
+      {example && (
+        <div style={{ fontFamily: mono, fontSize: 20, color: '#444', marginTop: 4 }}>例：{example}</div>
+      )}
+    </div>
   </div>
 );
 
@@ -233,7 +252,18 @@ const Agenda = ({ n, children }: { n: string; children: ReactNode }) => (
 
 // 判斷規則的一列
 const DecideRow = ({ when, result, tone }: { when: string; result: string; tone: string }) => (
-  <div style={{ display: 'grid', gridTemplateColumns: '1fr 230px', gap: 16, alignItems: 'center', fontSize: 25 }}>
+  <div
+    style={{
+      display: 'grid',
+      gridTemplateColumns: '1fr 520px',
+      gap: 24,
+      alignItems: 'baseline',
+      fontSize: 27,
+      lineHeight: 1.45,
+      paddingBottom: 16,
+      borderBottom: `2px solid ${panel}`,
+    }}
+  >
     <span>{when}</span>
     <span style={{ fontWeight: 800, color: tone }}>{result}</span>
   </div>
@@ -268,15 +298,17 @@ const Cover: Page = () => (
   <div style={fill}>
     <div style={{ position: 'absolute', left: PAD + 40, top: 230, width: 1000 }}>
       <div style={{ fontSize: 28, fontWeight: 700, color: 'var(--osd-accent)', letterSpacing: '0.12em' }}>
-        技術分享 · AI 輔助開發
+        技術分享 · AI 賦能
       </div>
       <h1 style={{ fontSize: 'var(--osd-size-hero)', fontWeight: 900, lineHeight: 1.25, margin: '36px 0 0' }}>
-        讓 AI 寫的程式
+        把 AOAI 接進
         <br />
-        一開始就符合資安規範
+        Pipeline 做程式審查
       </h1>
       <p style={{ fontSize: 34, color: muted, margin: '40px 0 0', lineHeight: 1.5 }}>
-        從 AI Engineer 的一場演講，到 IIPS 前端的導入實作
+        IIPS 前端的 AI Code Review Agent
+        <br />
+        涵蓋開發 → 測試 → 部署
       </p>
     </div>
     <div
@@ -293,9 +325,10 @@ const Cover: Page = () => (
       }}
     >
       <div style={{ fontSize: 24, fontWeight: 800, color: muted, letterSpacing: '0.08em' }}>今天會講</div>
-      <Agenda n="01">為什麼今年做前端資安</Agenda>
-      <Agenda n="02">在 AI Engineer 學到的五層防線</Agenda>
-      <Agenda n="03">IIPS 前端怎麼一層層落地</Agenda>
+      <Agenda n="01">為什麼需要 AI 審查</Agenda>
+      <Agenda n="02">五層防線：AI 審查放在哪</Agenda>
+      <Agenda n="03">照流程走一遍：本機開發 → AI 審查 → 部署</Agenda>
+      <Agenda n="04">總結</Agenda>
     </div>
     <div style={{ position: 'absolute', left: PAD + 40, bottom: 110, fontSize: 30, color: muted }}>
       曾伯凱 Ken Tseng · 2026.12
@@ -361,103 +394,34 @@ const Timeline = ({ top, children }: { top: number; children: ReactNode }) => (
 
 const Origin: Page = () => (
   <div style={fill}>
-    <Header eyebrow="緣起" title="從前端效能，轉向前端資安" />
+    <Header eyebrow="緣起" title="AI 從「幫忙寫程式」，延伸到「幫忙把關」" />
     <Timeline top={290}>
       <Milestone when="2025 年" title="架構調整與效能優化">
         技術重心放在前端架構調整，以及頁面效能優化。
       </Milestone>
-      <Milestone when="2025 年底" title="IDTT 員工大會" highlight>
-        Peter 一再強調公司的資安，資安成為優先事項。
+      <Milestone when="2025 年底" title="資安成為優先事項">
+        IDTT 員工大會上，Peter 一再強調公司的資安。
       </Milestone>
-      <Milestone when="2026 上半年" title="前端資安調整">
-        開始針對前端的資安做法逐項調整。
+      <Milestone when="2026 上半年" title="開發階段資安防護">
+        四個前端專案導入提交前的機密掃描、ESLint 資安規則和 AI 資安 skill。
       </Milestone>
-      <Milestone when="2026 下半年" title="整合進開發流程" highlight>
-        <Nb>AI 資安規則上線</Nb>
-        <br />
-        <Nb>AI Code Review</Nb>
-        <br />
-        <Nb>ESLint 資安閘道</Nb>
-        <br />
-        <Nb>規則標上 ASVS 條號</Nb>
+      <Milestone when="2026 下半年" title="AI 進入 CI/CD" highlight>
+        把 AOAI 接進 Azure Pipeline，完成 IIPS 的 AI Code Review Agent。
       </Milestone>
     </Timeline>
-    <Banner top={680}>
-      <b>下半年遇到的問題：</b>AI 寫程式越來越快，要怎麼讓 AI 寫出來的程式，<Hi>一開始就符合資安規範？</Hi>
+    <Banner top={700}>
+      <b>下半年要解決的問題：</b>AI 寫程式越來越快，人看不完。能不能讓 AI 在 Pipeline 裡幫忙審查，而且<Hi>審查本身也值得信任？</Hi>
     </Banner>
     <Footer />
   </div>
 );
 
-// ── 03 學習來源：AI Engineer ──────────────────────────────
-
-const Channel: Page = () => (
-  <div style={fill}>
-    <Header eyebrow="學習來源 · YouTube @aiDotEngineer" title="AI Engineer：三年內從一場研討會長到一年 10 場" />
-    <div
-      style={{
-        position: 'absolute',
-        left: PAD,
-        right: PAD,
-        top: 270,
-        background: pinkSoft,
-        borderRadius: 'var(--osd-radius)',
-        padding: '26px 40px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 8,
-        fontSize: 27,
-        lineHeight: 1.55,
-      }}
-    >
-      <div style={{ fontSize: 34, fontWeight: 800, lineHeight: 1.5 }}>
-        把為全球頂尖 AI 人才辦的高含金量研討會，變成<span style={{ color: 'var(--osd-accent)' }}>全球數百萬人</span>在 YouTube 上最好的免費學習資源。
-      </div>
-      <div style={{ fontSize: 20, color: muted, lineHeight: 1.5 }}>
-        原文：“We turn high signal in-person events for the top AI engineers, founders, leaders, and researchers in the world into the best free
-        learning opportunities for millions around the world here on YouTube.” — YouTube @aiDotEngineer 頻道說明
-      </div>
-    </div>
-    <Timeline top={490}>
-      <Milestone when="2023" title="第一場 Summit">
-        原本規劃 500 人，24 小時內就有 1,000 人以上預先報名。
-      </Milestone>
-      <Milestone when="2024" title="第一屆 World's Fair">
-        3,000 人以上參加，150 場以上議程。
-      </Milestone>
-      <Milestone when="2025" title="一年 4 場">
-        紐約、舊金山、巴黎，加上第一場 Code Summit。
-      </Milestone>
-      <Milestone when="2026" title="一年 10 場" highlight>
-        World's Fair 約 7,500 人。這次的演講出自 Code Summit。
-      </Milestone>
-    </Timeline>
-    <div
-      style={{
-        position: 'absolute',
-        left: PAD,
-        right: PAD,
-        top: 790,
-        display: 'grid',
-        gridTemplateColumns: 'repeat(3, 1fr)',
-        gap: 28,
-      }}
-    >
-      <Stat value="16 場" label="研討會，遍及 4 大洲" />
-      <Stat value="1,500+" label="場演講錄影，免費放在 YouTube" />
-      <Stat value="100 萬+" label="訂閱（官網數字）" />
-    </div>
-    <Source>資料來源：頻道說明取自 YouTube @aiDotEngineer；年份與數字取自 ai.engineer/about（2026-12-14 查閱）</Source>
-    <Footer />
-  </div>
-);
-
-// ── 04 這場演講 ─────────────────────────────────────────
+// ── 03 學習來源：這場演講 ─────────────────────────────────
 
 const Talk: Page = () => (
   <div style={fill}>
     <Header
-      eyebrow="這次挑的演講 · All Code Is Slop (Except Mine) · AI Engineer Code Summit 2026"
+      eyebrow="學習來源 · AI Engineer Code Summit 2026 · All Code Is Slop (Except Mine)"
       title="AI 寫得比人看得快，要怎麼信任它？"
     />
     <div style={{ position: 'absolute', left: PAD, right: PAD, top: 270, display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -506,14 +470,13 @@ const Talk: Page = () => (
       <br />
       她一個月上線 3,000 個 PR，團隊的 PR 被退回比例只有約 0.5%。
     </div>
-    <Source>資料來源：ai.engineer/speakers/lauren-tan、演講逐字稿</Source>
+    <Source>資料來源：YouTube @aiDotEngineer、ai.engineer/speakers/lauren-tan、演講逐字稿</Source>
     <Footer />
   </div>
 );
 
-// ── 05 倒三角驗證圖 ──────────────────────────────────────
+// ── 04 倒三角驗證圖 ──────────────────────────────────────
 
-// 自製倒三角：寬 860、高 470，尖端朝下
 // 倒三角各層顏色
 const L1 = '#1f5c4a';
 const L2 = '#2f7d68';
@@ -521,6 +484,7 @@ const L3 = '#4479ad';
 const L4 = '#9b87c0';
 const L5 = '#b07a8c';
 
+// 自製倒三角：寬 860、高 470，尖端朝下
 const PW = 860;
 const PH = 470;
 const halfAt = (y: number) => (PW / 2) * (1 - y / PH);
@@ -532,6 +496,8 @@ const Band = ({
   label,
   sub,
   labelY,
+  subOutside,
+  sy = 1,
 }: {
   y0: number;
   y1: number;
@@ -539,19 +505,58 @@ const Band = ({
   label: string;
   sub?: string;
   labelY: number;
+  subOutside?: boolean;
+  // 垂直拉長倍數：只拉形狀，文字維持原尺寸、跟著色塊中心移動
+  sy?: number;
 }) => {
   const c = PW / 2;
   const top = y0 === 0 ? 0 : y0 + 5;
   const bottom = y1 === PH ? PH : y1 - 5;
-  const points = `${c - halfAt(top)},${top} ${c + halfAt(top)},${top} ${c + halfAt(bottom)},${bottom} ${c - halfAt(bottom)},${bottom}`;
+  const points = `${c - halfAt(top)},${top * sy} ${c + halfAt(top)},${top * sy} ${c + halfAt(bottom)},${bottom * sy} ${c - halfAt(bottom)},${bottom * sy}`;
+  const shift = ((y0 + y1) / 2) * (sy - 1);
+  const ly = labelY + shift;
+  const subY = ly + 20;
+  const subEdge = c + halfAt(subY / sy);
   return (
     <g>
       <polygon points={points} fill={bandFill} />
-      <text x={c} y={labelY} textAnchor="middle" fontSize={30} fontWeight={800} fill="#ffffff" fontFamily="Microsoft JhengHei, PingFang TC, sans-serif">
+      <text x={c} y={ly} textAnchor="middle" fontSize={30} fontWeight={800} fill="#ffffff" fontFamily="Microsoft JhengHei, PingFang TC, sans-serif">
         {label}
       </text>
-      {sub && (
-        <text x={c} y={labelY + 32} textAnchor="middle" fontSize={20} fill="rgba(255,255,255,0.85)" fontFamily="Microsoft JhengHei, PingFang TC, sans-serif">
+      {sub && subOutside && (
+        // 底層三角太窄放不下副標，改放在色塊右側，用同色標籤連過去
+        <g>
+          <line
+            x1={subEdge - 6}
+            y1={subY}
+            x2={subEdge + 34}
+            y2={subY}
+            stroke={bandFill}
+            strokeWidth={3}
+          />
+          <rect
+            x={subEdge + 34}
+            y={subY - 22}
+            width={220}
+            height={44}
+            rx={22}
+            fill={bandFill}
+          />
+          <text
+            x={subEdge + 34 + 110}
+            y={subY + 8}
+            textAnchor="middle"
+            fontSize={22}
+            fontWeight={800}
+            fill="#ffffff"
+            fontFamily="Microsoft JhengHei, PingFang TC, sans-serif"
+          >
+            {sub}
+          </text>
+        </g>
+      )}
+      {sub && !subOutside && (
+        <text x={c} y={ly + 32} textAnchor="middle" fontSize={20} fill="rgba(255,255,255,0.85)" fontFamily="Microsoft JhengHei, PingFang TC, sans-serif">
           {sub}
         </text>
       )}
@@ -560,62 +565,82 @@ const Band = ({
 };
 
 // 五層防線圖：左側成本箭頭＋分層色塊
-const PyramidFigure = ({ children }: { children: ReactNode }) => (
+const PyramidFigure = ({ children, sy = 1 }: { children: ReactNode; sy?: number }) => (
   <>
-      <div
-        style={{
-          position: 'absolute',
-          left: PAD - 10,
-          top: 300,
-          height: PH,
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: 10,
-        }}
-      >
-        <div style={{ fontSize: 22, fontWeight: 700, color: muted }}>成本低</div>
-        <div style={{ flex: 1, width: 4, background: '#1a1a1a', position: 'relative' }}>
-          <div
-            style={{
-              position: 'absolute',
-              bottom: -4,
-              left: -10,
-              width: 0,
-              height: 0,
-              borderLeft: '12px solid transparent',
-              borderRight: '12px solid transparent',
-              borderTop: '18px solid #1a1a1a',
-            }}
-          />
-        </div>
-        <div style={{ fontSize: 22, fontWeight: 700, color: muted, marginTop: 8 }}>成本高</div>
+    <div
+      style={{
+        position: 'absolute',
+        left: PAD - 10,
+        top: 300,
+        height: PH * sy,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        gap: 10,
+      }}
+    >
+      <div style={{ fontSize: 22, fontWeight: 700, color: muted }}>成本低</div>
+      <div style={{ flex: 1, width: 4, background: '#1a1a1a', position: 'relative' }}>
+        <div
+          style={{
+            position: 'absolute',
+            bottom: -4,
+            left: -10,
+            width: 0,
+            height: 0,
+            borderLeft: '12px solid transparent',
+            borderRight: '12px solid transparent',
+            borderTop: '18px solid #1a1a1a',
+          }}
+        />
       </div>
-      <svg
-        width={PW + 8}
-        height={PH + 8}
-        viewBox={`-4 -4 ${PW + 8} ${PH + 8}`}
-        style={{ position: 'absolute', left: 196, top: 296 }}
-      >
-        {children}
-      </svg>
+      <div style={{ fontSize: 22, fontWeight: 700, color: muted, marginTop: 8 }}>成本高</div>
+    </div>
+    <svg
+      width={PW + 8}
+      height={PH * sy + 8}
+      viewBox={`-4 -4 ${PW + 8} ${PH * sy + 8}`}
+      style={{ position: 'absolute', left: 196, top: 296 }}
+    >
+      {children}
+    </svg>
   </>
+);
+
+// 第 4、5 頁共用：倒三角整組縮成 80% 讓出右欄寬度，再垂直拉長補回高度
+const SY = 1.45;
+const CompactPyramid = ({ children }: { children: ReactNode }) => (
+  <div style={{ position: 'absolute', inset: 0, transform: 'scale(0.8)', transformOrigin: `${PAD - 10}px 296px` }}>
+    <PyramidFigure sy={SY}>{children}</PyramidFigure>
+  </div>
 );
 
 const Pyramid: Page = () => (
   <div style={fill}>
     <Header eyebrow="演講的核心 · 五層防線" title="讓 AI 值得信任的五層防線：成本由低到高，優先投入上層" />
-    <PyramidFigure>
-      <Band y0={0} y1={100} fill={L1} label="程式碼本身" sub="API 設計、架構、重構" labelY={46} />
-      <Band y0={100} y1={195} fill={L2} label="靜態分析" sub="lint、型別、編譯器、測試、CI" labelY={142} />
-      <Band y0={195} y1={280} fill={L3} label="驗證" sub="執行時驗證、形式驗證" labelY={233} />
-      <Band y0={280} y1={355} fill={L4} label="文字規則" sub="AGENTS.md、skills" labelY={312} />
-      <Band y0={355} y1={PH} fill={L5} label="人工審查" labelY={398} />
-    </PyramidFigure>
-    <Col left={1100} width={700} gap={14}>
+    <CompactPyramid>
+      <Band y0={0} y1={100} fill={L1} label="程式碼本身" sub="API 設計、架構、重構" sy={SY} labelY={46} />
+      <Band y0={100} y1={195} fill={L2} label="靜態分析" sub="lint、型別、編譯器、測試、CI" sy={SY} labelY={142} />
+      <Band y0={195} y1={280} fill={L3} label="驗證" sub="執行時驗證、形式驗證" sy={SY} labelY={233} />
+      <Band y0={280} y1={355} fill={L4} label="文字規則" sub="AGENTS.md、skills" sy={SY} labelY={312} />
+      <Band y0={355} y1={PH} fill={L5} label="人工審查" sy={SY} labelY={398} />
+    </CompactPyramid>
+    <Col left={930} width={870} gap={20}>
       <div style={{ fontSize: 22, color: muted }}>
         <span style={{ display: 'inline-block', width: 18, height: 18, background: `linear-gradient(90deg, ${L1} 50%, ${L2} 50%)`, borderRadius: 4, marginRight: 10, verticalAlign: -2 }} />
         上兩層是確定性的：寫錯一定會被擋
+      </div>
+      <div
+        style={{
+          background: pinkSoft,
+          borderLeft: '6px solid var(--osd-accent)',
+          borderRadius: 8,
+          padding: '12px 20px',
+          fontSize: 24,
+          lineHeight: 1.5,
+        }}
+      >
+        <b>由上到下是成本排序，不是執行順序。</b>第 4 層規則其實最先用到。
       </div>
       <LayerRow n="1" name="程式碼本身" color={L1}>好的 API 和架構，讓 AI 寫不出錯的依賴。</LayerRow>
       <LayerRow n="2" name="靜態分析" color={L2}>錯誤訊息直接告訴 AI 去修根本原因。</LayerRow>
@@ -626,172 +651,208 @@ const Pyramid: Page = () => (
       <LayerRow n="5" name="人工審查" color={L5}>
         最花成本，放在最後一關。
       </LayerRow>
+      <div
+        style={{
+          marginTop: 10,
+          background: 'var(--osd-text)',
+          color: '#fff',
+          borderRadius: 'var(--osd-radius)',
+          padding: '20px 32px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 6,
+        }}
+      >
+        <div style={{ fontSize: 28, lineHeight: 1.5 }}>
+          每次糾正 AI 時，想想怎麼把它變成一條<Hi>確定性的檢查</Hi>，而不是在 rules 或 AGENTS.md 多加一行。
+        </div>
+        <div style={{ fontSize: 18, color: '#a8a8a8' }}>
+          — Lauren Tan〈All Code Is Slop (Except Mine)〉，AI Engineer Code Summit 2026
+        </div>
+      </div>
     </Col>
+    <Footer />
+  </div>
+);
+
+// ── 05 套用到 IIPS：AI Code Review Agent 在第 5 層 ─────────
+
+// 執行順序的一步：底色＝所屬層的顏色，對照左邊倒三角
+const StepRow = ({
+  n,
+  when,
+  layers,
+  children,
+  example,
+}: {
+  n: string;
+  when: string;
+  layers: { label: string; color: string }[];
+  children: ReactNode;
+  example?: string;
+}) => (
+  <div
+    style={{
+      display: 'grid',
+      gridTemplateColumns: '190px 1fr 150px',
+      gap: 18,
+      alignItems: 'center',
+      padding: '10px 18px',
+      borderRadius: 10,
+      borderLeft: `8px solid ${layers[0].color}`,
+      background: `${layers[0].color}22`,
+    }}
+  >
+    <div style={{ fontSize: 24, fontWeight: 800 }}>
+      <span style={{ color: muted }}>{n}</span> {when}
+    </div>
+    <div style={{ fontSize: 23, lineHeight: 1.4 }}>
+      {children}
+      {example && <div style={{ fontFamily: mono, fontSize: 18, color: '#444', marginTop: 2 }}>例：{example}</div>}
+    </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 4, alignItems: 'flex-end' }}>
+      {layers.map((l) => (
+        <span key={l.label} style={{ background: l.color, color: '#fff', fontSize: 18, fontWeight: 800, borderRadius: 999, padding: '2px 12px', whiteSpace: 'nowrap' }}>
+          {l.label}
+        </span>
+      ))}
+    </div>
+  </div>
+);
+
+const Mvp: Page = () => (
+  <div style={fill}>
+    <Header eyebrow="導入策略 · IIPS 前端" title="實際執行順序：五層防線出現在開發流程的哪裡" />
+    <FlowTracker note="總覽：接下來照這三段往下講" />
+    <CompactPyramid>
+      <Band y0={0} y1={100} fill={L1} label="程式碼本身" sub="共用資安函式" sy={SY} labelY={46} />
+      <Band y0={100} y1={195} fill={L2} label="靜態分析" sub="secretlint、ESLint、資安測試" sy={SY} labelY={142} />
+      <Band y0={195} y1={280} fill={L3} label="驗證" sub="映像檔安全標頭檢查" sy={SY} labelY={233} />
+      <Band y0={280} y1={355} fill={L4} label="文字規則" sub="OWASP ASVS 資安規則" sy={SY} labelY={312} />
+      <Band y0={355} y1={PH} fill={L5} label="人工審查" sub="＋AI Code Review" sy={SY} labelY={398} subOutside />
+    </CompactPyramid>
+    <Col left={930} width={870} gap={12}>
+      <div style={{ fontSize: 22, color: muted }}>由上到下是<b>實際發生的順序</b>；底色對照左邊倒三角的層</div>
+      <StepRow n="1" when="寫程式時" layers={[{ label: '第 4 層', color: L4 }, { label: '第 1 層', color: L1 }]} example="frontend-security.instructions.md">
+        AI 先讀資安規則，改用共用資安函式。
+      </StepRow>
+      <StepRow n="2" when="本機 commit" layers={[{ label: '第 2 層', color: L2 }]} example="vue/no-v-html">
+        secretlint 擋金鑰，ESLint 擋危險寫法。
+      </StepRow>
+      <StepRow n="3" when="Pipeline 建置" layers={[{ label: '第 2 層', color: L2 }]}>
+        lint、type-check、資安測試。
+      </StepRow>
+      <StepRow n="4" when="部署前" layers={[{ label: '第 3 層', color: L3 }]} example="CSP、HSTS 標頭">
+        啟動映像檔，檢查安全標頭有沒有送出。
+      </StepRow>
+      <StepRow n="5" when="Pipeline 審查" layers={[{ label: '第 5 層 AI', color: L5 }]} example="pipelines/ai-review.yml">
+        <b>AOAI 讀同一份規則</b>審查這次修改。
+      </StepRow>
+      <StepRow n="6" when="最後" layers={[{ label: '第 5 層', color: L5 }]}>
+        人看報告做決定。
+      </StepRow>
+    </Col>
+    <Footer />
+  </div>
+);
+
+// 階段卡片（第 6、8 頁共用）
+
+const PhaseCard = ({
+  n,
+  name,
+  trigger,
+  highlight = false,
+  children,
+}: {
+  n: string;
+  name: string;
+  trigger: string;
+  highlight?: boolean;
+  children: ReactNode;
+}) => (
+  <div
+    style={{
+      flex: 1,
+      background: highlight ? pinkSoft : panel,
+      borderRadius: 'var(--osd-radius)',
+      padding: '28px 32px',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 14,
+    }}
+  >
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 16 }}>
+      <span style={{ fontFamily: 'var(--osd-font-display)', fontSize: 40, color: 'var(--osd-accent)', fontWeight: 700 }}>{n}</span>
+      <span style={{ fontSize: 44, fontWeight: 900 }}>{name}</span>
+    </div>
+    <div style={{ fontSize: 24, fontWeight: 700, color: muted }}>{trigger}</div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>{children}</div>
+  </div>
+);
+
+const PhaseArrow = () => (
+  <div style={{ alignSelf: 'center', fontSize: 44, color: faint, fontWeight: 900 }}>→</div>
+);
+
+// ── 06 ① 本機開發 ───────────────────────────────────────
+
+const Local: Page = () => (
+  <div style={fill}>
+    <Header eyebrow="① 本機開發" title="寫程式和 commit 時，先在自己的電腦上擋一次" />
+    <FlowTracker active="local" />
+    <div style={{ position: 'absolute', left: PAD, right: PAD, top: 280, display: 'flex', gap: 20 }}>
+      <PhaseCard n="1" name="AI 寫程式" trigger="AI 開始寫之前，先讀資安規則">
+        <Bullet size={27}>
+          規則檔：<Nb>frontend-security.instructions.md</Nb>
+        </Bullet>
+        <Bullet size={27}>
+          依據 <b>OWASP ASVS 5.0</b>（L1＋L2），每條標條號
+        </Bullet>
+        <Bullet size={27}>
+          分類對照 <b>OWASP Top 10:2025</b>
+        </Bullet>
+        <Bullet size={27}>
+          開網址、上傳、匯出改用共用資安函式
+        </Bullet>
+      </PhaseCard>
+      <PhaseArrow />
+      <PhaseCard n="2" name="git commit" trigger="commit 時自動檢查（husky＋lint-staged）" highlight>
+        <Bullet size={27}>secretlint 擋金鑰、密碼、JWT</Bullet>
+        <Bullet size={27}>
+          ESLint 擋 <Nb>v-html</Nb>、eval、<Nb>javascript:</Nb> 網址
+        </Bullet>
+        <Bullet size={27}>有違規，commit 就失敗</Bullet>
+      </PhaseCard>
+    </div>
     <div
       style={{
         position: 'absolute',
         left: PAD,
         right: PAD,
-        top: 810,
-        background: 'var(--osd-text)',
-        color: '#fff',
-        borderRadius: 'var(--osd-radius)',
-        padding: '18px 40px',
+        top: 770,
         display: 'flex',
-        flexDirection: 'column',
-        gap: 6,
+        alignItems: 'center',
+        gap: 12,
+        fontSize: 24,
+        whiteSpace: 'nowrap',
       }}
     >
-      <div style={{ fontSize: 31, lineHeight: 1.5 }}>
-        每次糾正 AI 時，想想怎麼把它變成一條<Hi>確定性的檢查</Hi>，而不是在 rules 或 AGENTS.md 多加一行。
-      </div>
-      <div style={{ fontSize: 19, color: '#a8a8a8' }}>
-        — Lauren Tan〈All Code Is Slop (Except Mine)〉，AI Engineer Code Summit 2026
-      </div>
+      <span style={{ fontWeight: 800, color: muted, marginRight: 6 }}>規則涵蓋 6 類</span>
+      {['機密處理', 'XSS 與使用者輸入', '檔案上傳', '敏感資料記錄', '相依套件', 'Vue 官方資安指南'].map((t) => (
+        <span key={t} style={{ background: panel, borderRadius: 999, padding: '6px 16px', fontWeight: 700 }}>
+          {t}
+        </span>
+      ))}
     </div>
-    <Footer />
-  </div>
-);
-
-// ── 06 套用到 IIPS：五層防線的最小可行版本 ──────────────
-
-const Mvp: Page = () => (
-  <div style={fill}>
-    <Header eyebrow="導入策略 · IIPS 前端" title="以最小可行版本，將五層防線落地到 IIPS 前端" />
-    <PyramidFigure>
-      <Band y0={0} y1={100} fill={L1} label="程式碼本身" sub="共用資安函式" labelY={46} />
-      <Band y0={100} y1={195} fill={L2} label="靜態分析" sub="secretlint、ESLint、資安測試" labelY={142} />
-      <Band y0={195} y1={280} fill={L3} label="驗證" sub="映像檔安全標頭檢查" labelY={233} />
-      <Band y0={280} y1={355} fill={L4} label="文字規則" sub="ASVS 資安規則" labelY={312} />
-      <Band y0={355} y1={PH} fill={L5} label="人工審查" labelY={398} />
-    </PyramidFigure>
-    <Col left={1100} width={700} gap={14}>
-      <div style={{ fontSize: 22, color: muted }}>IIPS 前端每一層的做法</div>
-      <LayerRow n="1" name="程式碼本身" color={L1}>開網址、上傳、匯出 Excel 等，做成共用函式。</LayerRow>
-      <LayerRow n="2" name="靜態分析" color={L2}>commit 擋金鑰與危險寫法，建置跑資安測試。</LayerRow>
-      <LayerRow n="3" name="驗證" color={L3}>部署前啟動映像檔，確認安全標頭有送出。</LayerRow>
-      <LayerRow n="4" name="文字規則" color={L4}>
-        以 ASVS 寫成規則，AI 開發時自動讀取。
-      </LayerRow>
-      <LayerRow n="5" name="人工審查" color={L5}>
-        AI Code Review 找問題，略過須人工確認。
-      </LayerRow>
-    </Col>
-    <Banner top={810}>
-      講者建議先改善程式碼、從一條 lint 規則開始，所以每一層都<Hi>先做最小可行版本</Hi>，再逐步補強。
+    <Banner top={850}>
+      檢查都過了，才 push 到 develop 或 release，<Hi>進入 Pipeline 的 AI 審查</Hi>。
     </Banner>
     <Footer />
   </div>
 );
 
-// ── 07 規則從哪來：OWASP ASVS ─────────────────────────────
-
-// ASVS 等級：一個等級一句話
-const Level = ({ level, name, highlight = false, children }: { level: string; name: string; highlight?: boolean; children: ReactNode }) => (
-  <div
-    style={{
-      display: 'grid',
-      gridTemplateColumns: '90px 170px 1fr',
-      alignItems: 'baseline',
-      gap: 16,
-      padding: '18px 26px',
-      borderRadius: 14,
-      background: highlight ? pinkSoft : panel,
-    }}
-  >
-    <span style={{ fontSize: 40, fontWeight: 900, color: highlight ? 'var(--osd-accent)' : 'var(--osd-text)' }}>{level}</span>
-    <span style={{ fontSize: 30, fontWeight: 800 }}>{name}</span>
-    <span style={{ fontSize: 27, lineHeight: 1.45 }}>{children}</span>
-  </div>
-);
-
-const Asvs: Page = () => (
-  <div style={fill}>
-    <Header eyebrow="規則依據 · 第 4 層 文字規則" title="以 OWASP ASVS 和 Vue 官方文件作為 AI 資安規則的依據" />
-    <Col width={980} gap={18}>
-      <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--osd-accent)', letterSpacing: '0.06em' }}>依據一 · OWASP ASVS 5.0</div>
-      <div style={{ fontSize: 28, lineHeight: 1.5 }}>
-        <b>ASVS</b> 是 OWASP 的資安檢查清單，<b>只有三級，一級包含一級</b>：
-      </div>
-      <Level level="L1" name="基本款">每個網站都該做到，擋最常見的攻擊</Level>
-      <Level level="L2" name="標準款" highlight>
-        防護更完整，<b>官方建議多數系統以此為目標</b>
-      </Level>
-      <Level level="L3" name="最高級">銀行這類最高風險的系統才需要</Level>
-      <div style={{ marginTop: 14 }}>
-        <Point lead="為什麼選 L1＋L2">IIPS 要登入、有門號和 IP，但不到銀行等級。</Point>
-      </div>
-    </Col>
-    <div style={{ position: 'absolute', left: 1140, right: PAD, top: 270, display: 'flex', flexDirection: 'column', gap: 22 }}>
-      <div style={{ background: panel, borderRadius: 'var(--osd-radius)', padding: '28px 32px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--osd-accent)', letterSpacing: '0.06em' }}>依據二 · Vue 官方文件</div>
-      <div style={{ fontSize: 28, lineHeight: 1.6 }}>
-        IIPS 用 Vue 開發，所以規則也納入 Vue 官方〈Security〉頁指出的不安全寫法，例如 <b><Nb>v-html</Nb></b>。
-      </div>
-      </div>
-      <div style={{ border: `2px solid ${faint}`, borderRadius: 'var(--osd-radius)', padding: '24px 32px', display: 'flex', flexDirection: 'column', gap: 16 }}>
-        <div style={{ fontSize: 24, fontWeight: 800, color: muted, letterSpacing: '0.06em' }}>寫在專案的哪裡</div>
-        <FileRef dir=".github/instructions/" name="frontend-security.instructions.md" desc="規則本體：每條後面標 ASVS 條號，Vue 指南在第 6 節" />
-        <FileRef dir=".github/" name="copilot-instructions.md" desc="Copilot 的入口，開專案時自動載入上面的規則" />
-        <FileRef dir="docs/security/" name="前端資安基準與對照.md" desc="逐條對照 ASVS、Vue 官方原文與目前狀況" />
-      </div>
-    </div>
-    <Source>來源：OWASP ASVS 5.0.0〈What is the ASVS〉；Vue 官方文件 vuejs.org/guide/best-practices/security</Source>
-    <Footer />
-  </div>
-);
-
-// ── 08 第 1 層：程式碼本身 ───────────────────────────────
-
-const Layer1: Page = () => (
-  <div style={fill}>
-    <Header eyebrow="第 1 層 · 程式碼本身" title="共用資安函式：讓安全寫法成為預設" />
-    <Col width={1000} gap={24}>
-      <Point lead="為什麼">AI 會模仿專案裡現成的寫法，所以要讓安全的寫法本身就在專案裡。</Point>
-      <Point lead="效果">要開網址、上傳檔案、匯出 Excel 時，直接呼叫函式就是安全的寫法，不用每次自己判斷。</Point>
-      <CodeBox label="例：開外部網址">
-        <Bad>✗ window.open(url)</Bad>
-        <Dim>{'    // javascript: 開頭的網址也會被執行'}</Dim>
-        <Good>✓ safeOpenExternalUrl(url)</Good>
-        <Dim>{'    // 只允許 http/https，並自動加上 noopener'}</Dim>
-      </CodeBox>
-    </Col>
-    <FilePanel title="要做的事 → 呼叫哪個函式">
-      <FuncRef task="開外部網址" func="safeOpenExternalUrl" file="src/utils/security.ts" />
-      <FuncRef task="上傳檔案檢查" func="validateUploadFile" file="src/utils/fileUploadSecurity.ts" />
-      <FuncRef task="匯出 Excel 防公式注入" func="sanitizeSpreadsheetRows" file="src/utils/spreadsheetSecurity.ts" />
-      <FuncRef task="遮蔽信箱、門號" func="maskEmail、maskPhone" file="src/utils/maskSensitive.ts" />
-      <FuncRef task="輸出錯誤" func="logDevError" file="src/utils/logger.ts" />
-    </FilePanel>
-    <Footer />
-  </div>
-);
-
-// ── 09 第 2 層：靜態分析 ─────────────────────────────────
-
-const Layer2: Page = () => (
-  <div style={fill}>
-    <Header eyebrow="第 2 層 · 靜態分析" title="靜態分析閘道：違規程式在 commit 與建置時即被攔截" />
-    <Col width={1000} gap={22}>
-      <Point lead="commit 時">secretlint 擋金鑰和密碼；ESLint 擋 v-html、eval 這類容易造成 XSS 的寫法。</Point>
-      <Point lead="建置時">先跑 60 項資安測試，建好後再檢查產物裡沒有 <Nb>source map</Nb>、.env 和金鑰。</Point>
-      <CodeBox label="例：AI 寫了 v-html，commit 直接失敗">
-        <Dim>$ git commit -m "新增公告內容"</Dim>
-        <Bad>error  'v-html' directive can lead to XSS attack</Bad>
-        <Dim>{'       vue/no-v-html'}</Dim>
-        <Bad>✖ 1 problem → commit 被擋下</Bad>
-      </CodeBox>
-    </Col>
-    <FilePanel>
-      <FileRef dir=".husky/" name="pre-commit" desc="commit 時觸發 secretlint 與 ESLint" />
-      <FileRef name="eslint.config.mjs" desc="ESLint 資安規則，違規一律算錯誤" />
-      <FileRef name="package.json" desc="build:* 建置前後都會跑檢查" />
-    </FilePanel>
-    <Footer />
-  </div>
-);
-
-// ── 10 第 3 層：驗證 ────────────────────────────────────
+// ── 07 ② AI 審查：AI 怎麼被呼叫 ───────────────────────────
 
 // 流程圖的一步
 const FlowStep = ({ n, title, sub, last = false }: { n: string; title: string; sub: string; last?: boolean }) => (
@@ -814,199 +875,452 @@ const FlowStep = ({ n, title, sub, last = false }: { n: string; title: string; s
 );
 const FlowArrow = () => <div style={{ alignSelf: 'center', fontSize: 30, color: faint, fontWeight: 900 }}>→</div>;
 
-const Layer3: Page = () => (
+const AiCall: Page = () => (
   <div style={fill}>
-    <Header eyebrow="第 3 層 · 驗證" title="部署前，Azure 先打開網站檢查安全設定" />
+    <Header eyebrow="② Pipeline：AI 審查 · AI 怎麼被呼叫" title="AOAI 只能從公司的 K8S 裡面連，所以先打包、再送進去呼叫" />
+    <FlowTracker active="review" note="develop、release 都會跑" />
     <div style={{ position: 'absolute', left: PAD, right: PAD, top: 262, display: 'flex', gap: 14 }}>
-      <FlowStep n="1" title="推上 develop" sub="Azure Pipeline 開始跑" />
+      <FlowStep n="1" title="整理要審查的程式" sub="在建置機器上先跑檢查，收集這次的修改，遮掉機密" />
       <FlowArrow />
-      <FlowStep n="2" title="打包網站" sub="準備好要部署的那一版" />
+      <FlowStep n="2" title="打包，放進公司倉庫" sub="打包成映像檔，放到 Harbor（公司放程式包的倉庫）" />
       <FlowArrow />
-      <FlowStep n="3" title="打開網站檢查" sub="確認安全設定真的有生效" />
+      <FlowStep n="3" title="在 K8S 裡呼叫 AI" sub="在 K8S 開一個用完就刪的小程式（Pod），由它呼叫 AOAI" />
       <FlowArrow />
-      <FlowStep n="4" title="通過才部署" sub="沒通過就停下，不會部署" last />
+      <FlowStep n="4" title="拿回報告" sub="報告拿回 Pipeline，小程式隨即刪掉" last />
     </div>
-    <Col top={440} width={1000} gap={18}>
-      <div style={{ fontSize: 28, fontWeight: 800 }}>檢查哪些（舉例）</div>
-      <Bullet size={28}>
-        <b>CSP 有設好</b>：防 XSS，網頁只能執行我們自己的程式
-      </Bullet>
-      <Bullet size={28}>
-        <b>只能用 HTTPS</b>：防連線被竊聽，例如公共 Wi-Fi
-      </Bullet>
-      <Bullet size={28}>
-        <b>內部檔案讀不到</b>：防設定和原始碼外洩，例如 .env、.git
-      </Bullet>
-      <div style={{ marginTop: 8 }}>
-        <CodeBox label="例：Pipeline 上看到的結果">
-          <Good>PASS: 映像檔資安檢查通過</Good>
-          <Dim>── 沒通過時 ──</Dim>
-          <Bad>{'  - CSP 缺少 frame-ancestors（ASVS 3.4.6）'}</Bad>
-          <Dim>{'  → Pipeline 停下，不會部署'}</Dim>
-        </CodeBox>
-      </div>
+    <Col top={440} width={820} gap={12}>
+      <div style={{ fontSize: 28, fontWeight: 800 }}>送給 AI 的內容</div>
+      <Bullet size={26}>只送這次的修改</Bullet>
+      <Bullet size={26}>加上「引用了誰、被誰引用」的檔案，各一層</Bullet>
+      <Bullet size={26}>控制檔案數和字數上限，沒送的寫進報告</Bullet>
+      <Bullet size={26}>送出前遮掉金鑰、權杖、IP、Email</Bullet>
+      <CodeBox label="例：送出前的遮罩" size={20}>
+        <Bad>{"- Authorization: 'Bearer eyJhbGciOi...'"}</Bad>
+        <Good>{"+ Authorization: 'Bearer [REDACTED:JWT]'"}</Good>
+      </CodeBox>
     </Col>
-    <FilePanel top={440}>
-      <FileRef dir="scripts/" name="check-image-security.mjs" desc="打開網站後，逐項檢查的程式" />
-      <FileRef dir="pipelines/" name="build-with-gmap.yml" desc="在 Azure Pipeline 裡呼叫上面的檢查" />
-      <FileRef name="nginx.conf" desc="安全設定寫在這裡" />
-    </FilePanel>
+    <Col left={1000} top={440} width={800} gap={12}>
+      <div style={{ fontSize: 28, fontWeight: 800 }}>安全上的設計</div>
+      <Bullet size={26}>
+        <b>金鑰不留在機器上</b>：不寫成檔案
+      </Bullet>
+      <Bullet size={26}>
+        <b>只放必要內容</b>：程式包不含其他原始碼
+      </Bullet>
+      <Bullet size={26}>
+        <b>不會拿錯版本</b>：用唯一編號指定程式包
+      </Bullet>
+      <Bullet size={26}>
+        <b>AI 的回答先過濾</b>：不會被當成指令執行
+      </Bullet>
+      <Bullet size={26}>
+        <b>用完就刪</b>：最多跑 10 分鐘，連同金鑰一起刪
+      </Bullet>
+    </Col>
     <Footer />
   </div>
 );
 
-// ── 11 第 4、5 層：AI 審查與人工把關 ─────────────────────
+// ── 08 ② AI 審查：develop 與 release 各做什麼 ──────────────
 
-const Layer45: Page = () => (
+const StatusRow = ({ label, tone, children }: { label: string; tone: string; children: ReactNode }) => (
+  <div style={{ display: 'grid', gridTemplateColumns: '150px 1fr', gap: 18, alignItems: 'baseline', fontSize: 27, lineHeight: 1.5 }}>
+    <span style={{ fontWeight: 900, color: tone }}>{label}</span>
+    <span>{children}</span>
+  </div>
+);
+
+const AiWork: Page = () => (
   <div style={fill}>
-    <Header eyebrow="第 4、5 層 · AI 審查與人工把關" title="AI 幫忙找問題，擋不擋由規則和人決定" />
-    <div style={{ position: 'absolute', left: PAD, right: PAD, top: 262, display: 'flex', gap: 14 }}>
-      <FlowStep n="1" title="推上 develop、release" sub="Azure Pipeline 開始跑" />
-      <FlowArrow />
-      <FlowStep n="2" title="AI 檢查這次的修改" sub="公司的 AI（AOAI）照同一份資安規則看" />
-      <FlowArrow />
-      <FlowStep n="3" title="列出問題" sub="每個問題標上嚴重程度和把握度" />
-      <FlowArrow />
-      <FlowStep n="4" title="照規則決定" sub="擋下部署，或只提醒" last />
-    </div>
-    <Col top={440} width={1000} gap={22}>
-      <div style={{ background: panel, borderRadius: 16, padding: '22px 28px', display: 'flex', flexDirection: 'column', gap: 14 }}>
-        <div style={{ fontSize: 26, fontWeight: 800 }}>怎麼決定</div>
-        <DecideRow when="要上 stage 的版本（release）有嚴重問題" result="擋下，不部署" tone="#c0392b" />
-        <DecideRow when="開發中的版本（develop）有問題" result="只提醒，不擋" tone="#b9770e" />
-        <DecideRow when="AI 連不上，沒檢查完" result="不擋，請人看" tone={muted} />
-        <DecideRow when="人確認是 AI 看錯，手動放行" result="放行，記下是誰" tone={muted} />
-        <div style={{ borderTop: `2px solid ${faint}`, paddingTop: 12, fontSize: 23, lineHeight: 1.5 }}>
-          <b>嚴重問題</b>：可被利用的資安漏洞（金鑰或登入權杖外洩、XSS、導向惡意網站），或確定會讓功能壞掉的修改
+    <Header eyebrow="② Pipeline：AI 審查 · develop 與 release" title="同一個 Agent：develop 找問題，release 找測試失敗的原因" />
+    <FlowTracker active="review" />
+    <div style={{ position: 'absolute', left: PAD, right: PAD, top: 270, display: 'flex', gap: 24 }}>
+      <PhaseCard n="A" name="推上 develop" trigger="平常開發：AI 審查這次的修改">
+        <Bullet size={26}>看資安漏洞、會讓功能壞掉的修改、違反分層架構</Bullet>
+        <div style={{ background: '#fff', borderRadius: 12, padding: '12px 18px', display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <StatusRow label="已確認" tone={red}>有程式碼證據</StatusRow>
+          <StatusRow label="待確認" tone={amber}>要人補充或驗證</StatusRow>
+          <StatusRow label="建議" tone={muted}>不影響功能</StatusRow>
         </div>
-        <div style={{ fontSize: 22, color: muted }}>AI 沒把握的問題（80 分以下）不會列出來</div>
-      </div>
-    </Col>
-    <FilePanel top={440}>
-      <FileRef dir="scripts/ai-review/" name="lib.mjs" desc="讀規則檔、決定要不要擋" />
-      <FileRef dir="pipelines/" name="ai-review.yml" desc="在 Azure Pipeline 裡呼叫公司的 AI" />
-      <FileRef name="azure-pipelines.yml" desc="手動放行的開關" />
-    </FilePanel>
-    <Footer />
-  </div>
-);
-
-// ── 12 總結：對專案的好處 ─────────────────────────────
-
-const Benefit = ({ word, children }: { word: string; children: ReactNode }) => (
-  <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-    <span style={{ fontSize: 40, fontWeight: 900, color: 'var(--osd-accent)', lineHeight: 1.25 }}>{word}</span>
-    <span style={{ fontSize: 27, lineHeight: 1.45 }}>{children}</span>
-  </div>
-);
-
-const SummaryHead = ({ children }: { children: ReactNode }) => (
-  <div style={{ fontSize: 28, fontWeight: 800, color: muted, letterSpacing: '0.06em', marginBottom: 4 }}>{children}</div>
-);
-
-const Takeaways: Page = () => (
-  <div style={fill}>
-    <Header eyebrow="總結" title="資安從「靠人記得」，變成「自動把關」" />
-    <div style={{ position: 'absolute', left: PAD, top: 280, width: 900, display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <SummaryHead>IIPS 前端做了什麼</SummaryHead>
-      <LayerRow n="1" name="程式碼本身" color={L1}>安全寫法做成共用函式</LayerRow>
-      <LayerRow n="2" name="靜態分析" color={L2}>commit、建置時自動擋下</LayerRow>
-      <LayerRow n="3" name="驗證" color={L3}>部署前檢查安全標頭</LayerRow>
-      <LayerRow n="4" name="文字規則" color={L4}>依 ASVS 和 Vue 官方文件寫成規則</LayerRow>
-      <LayerRow n="5" name="人工審查" color={L5}>AI 找問題，人做決定</LayerRow>
+        <Bullet size={26}>只提醒，不擋部署</Bullet>
+        <Bullet size={26}>
+          確定是誤判，登記在 <Nb>triage-decisions.json</Nb>
+        </Bullet>
+      </PhaseCard>
+      <PhaseCard n="B" name="推上 release" trigger="要上 STAGE：先跑測試，失敗時 AI 找原因" highlight>
+        <Bullet size={26}>用假資料跑 4 組程式測試，不連 STAGE 網站</Bullet>
+        <Bullet size={26}>任一組失敗就擋 STAGE 部署</Bullet>
+        <Bullet size={26}>失敗時 AOAI 推測原因，「事實」和「推測」分開寫</Bullet>
+        <Bullet size={26}>追蹤 develop 的問題有沒有人處理</Bullet>
+      </PhaseCard>
     </div>
-    <div
-      style={{
-        position: 'absolute',
-        left: 1110,
-        right: PAD,
-        top: 280,
-        background: pinkSoft,
-        borderRadius: 'var(--osd-radius)',
-        padding: '28px 36px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: 24,
-      }}
-    >
-      <SummaryHead>對 IIPS 的好處</SummaryHead>
-      <Benefit word="寫錯就擋">違規寫法在 commit、建置、部署前自動攔下</Benefit>
-      <Benefit word="有依據">每條規則都對到 ASVS 條號</Benefit>
-      <Benefit word="標準一致">AI 產出與人工撰寫的程式碼，適用同一套檢查</Benefit>
-    </div>
-    <Banner top={810}>
-      <div style={{ textAlign: 'center' }}>
-        每糾正 AI 一次，就<Hi>多一條自動檢查</Hi>。
-      </div>
+    <Banner top={830}>
+      <Hi>AI 負責找問題、找原因</Hi>；擋不擋部署，交給下一段的確定性規則。
     </Banner>
     <Footer />
   </div>
 );
 
+// ── 09 ③ 部署：品質閘道與部署後檢查 ───────────────────────────────────
+
+const Deploy: Page = () => (
+  <div style={fill}>
+    <Header eyebrow="③ Pipeline：部署 · 品質閘道與部署後檢查" title="擋不擋部署，由確定性的規則決定，不是 AI" />
+    <FlowTracker active="deploy" />
+    <div style={{ position: 'absolute', left: PAD, right: PAD, top: 280, display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <DecideRow when="lint、型別、secretlint、資安測試沒過" result="擋下（develop、release 都擋）" tone={red} />
+      <DecideRow when="release 程式測試沒過" result="擋下 STAGE 部署" tone={red} />
+      <DecideRow when="AI 審查發現問題" result="只提醒，請人確認" tone={amber} />
+      <DecideRow when="develop 的問題到 release 還沒確認" result="提出警告" tone={amber} />
+      <DecideRow when="AOAI 連不上，沒審查完" result="標「審查未完成」，不算通過" tone={muted} />
+    </div>
+    <Col top={700} width={1680} gap={14}>
+      <Point lead="部署後" size={28}>
+        確認網站首頁和主程式都能載入，把 AI 審查結論和部署結果寫成一份報告。STAGE 網站異常時判定失敗。
+      </Point>
+      <Point lead="之後可以調整" size={28}>
+        已預留「AI 確認的嚴重問題也擋」的設定（<Nb>block-confirmed-critical</Nb>），等量過誤報率再決定。
+      </Point>
+    </Col>
+    <Source>設定：pipelines/ai-review.yml 的 REVIEW_BLOCK_POLICY；判斷邏輯：scripts/ai-review/quality-gate.mjs</Source>
+    <Footer />
+  </div>
+);
+
+// ── 10 總結 ─────────────────────────────────────────────
+
+const SummaryRow = ({ n, name, children }: { n: string; name: string; children: ReactNode }) => (
+  <div
+    style={{
+      display: 'grid',
+      gridTemplateColumns: '260px 1fr',
+      gap: 32,
+      alignItems: 'baseline',
+      padding: '30px 0',
+      borderBottom: `2px solid ${panel}`,
+    }}
+  >
+    <div style={{ fontSize: 48, fontWeight: 900 }}>
+      <span style={{ color: green }}>{n}</span> {name}
+    </div>
+    <div style={{ fontSize: 38, lineHeight: 1.45 }}>{children}</div>
+  </div>
+);
+
+const Takeaways: Page = () => (
+  <div style={fill}>
+    <Header eyebrow="總結" title="AI 的角色，從「幫忙寫」延伸到「幫忙把關」" />
+    <div style={{ position: 'absolute', left: PAD, right: PAD, top: 290, display: 'flex', flexDirection: 'column' }}>
+      <div style={{ fontSize: 32, fontWeight: 800, color: muted, marginBottom: 6 }}>Code Review Agent 做了什麼</div>
+      <SummaryRow n="1" name="開發">審查每次修改，問題標明把握度</SummaryRow>
+      <SummaryRow n="2" name="測試">release 測試失敗時診斷原因，追蹤 develop 問題</SummaryRow>
+      <SummaryRow n="3" name="部署">確定性規則決定擋不擋，部署後出報告</SummaryRow>
+    </div>
+    <Footer />
+  </div>
+);
+
 export const meta: SlideMeta = {
-  title: '讓 AI 寫的程式，一開始就符合資安規範',
+  title: '把 AOAI 接進 Pipeline：IIPS 的 AI Code Review Agent',
   createdAt: '2026-12-14T07:06:10.225Z',
 };
 
 export default [
   Cover,
   Origin,
-  Channel,
   Talk,
   Pyramid,
   Mvp,
-  Asvs,
-  Layer1,
-  Layer2,
-  Layer3,
-  Layer45,
+  Local,
+  AiCall,
+  AiWork,
+  Deploy,
   Takeaways,
 ] satisfies Page[];
 
-// 講稿：畫面上的句子可以直接念，這裡補開場、轉場和畫面上沒有的細節
+// 講稿：口語化、可以照著念。【 】裡是動作提示，不用念出來
 export const notes: (string | undefined)[] = [
-  `大家好，今天分享我怎麼在 IIPS 前端，讓 AI 寫的程式一開始就符合資安規範。
-今天分三段：為什麼今年做前端資安、我在 AI Engineer 學到的五層防線，以及在 IIPS 怎麼一層層落地。`,
-  `先講緣起。去年我的技術重心大多放在前端的架構調整和效能優化。
-到了年底，Peter 在 IDTT 員工大會上一直強調公司的資安，所以今年上半年，我開始針對前端資安做調整。
-下半年開始把這些做法整合進開發流程，最右邊是做了哪些事。
-這時候遇到一個問題：大家越來越常用 AI 寫程式，AI 寫得很快，要怎麼讓它寫出來的東西也符合資安規範？我是在 YouTube 的 AI Engineer 頻道找到方向的。`,
-  `我學習的來源是 YouTube 上的 AI Engineer 頻道。一句話介紹：（念上面兩行）
-這個研討會成長得很快：（念四張卡片）
-現在累積 1,500 場以上的演講錄影，都免費放在 YouTube。講者大多是第一線用 AI 做產品的工程師，內容很實務，這是我選它當學習來源的原因。`,
-  `我挑的演講是〈All Code Is Slop (Except Mine)〉，slop 指的是 AI 大量產出、品質粗糙的程式。她要回答的問題就是標題這句：AI 寫得比人看得快，要怎麼信任它？
-這場演講在說什麼：（念中間那句）她分享了四個概念。（念四張卡片）
-第二點她舉了一個例子：之前在 Cursor，AI 很愛用 setTimeout 這類計時器打補丁，還寫註解替自己找理由，結果計時器擴散到整個專案，效能變差。
-最後介紹講者。（念下面講者介紹）她用這套做法，速度很快，品質也沒有掉。
-而要決定時間該先花在哪裡，她把把關機制分成五層。`,
-  `這是她的五層防線。左邊的箭頭是成本，越往下越貴。上面兩層是確定性的，寫錯就一定會被擋；越往下越需要判斷。（念右邊五層）
-所以她的團隊後來禁止了 99% 的註解，改用 lint 規則，錯誤訊息直接告訴 AI 去修根本原因。
-（念下面的原則）`,
-  `接下來是把同一張圖套用到 IIPS 前端。左邊每一層寫的是 IIPS 實際用的工具，右邊是每一層的做法。（念右邊五列）
-講者建議先改善程式碼、從一條 lint 規則開始，所以我每一層都先做最小可行版本，再逐步補強。接下來逐層說明。`,
-  `先講規則從哪來，因為後面每一層擋的東西，都來自這份規則。規則有兩個依據。
-第一個是 OWASP 的 ASVS，大家可以把它想成一份資安檢查清單，大約 350 條，每條都標上等級。
-等級只有三級，而且一級包含一級，做到 L2 就代表 L1 也做完了。（念三個等級）
-（念「為什麼選 L1＋L2」）所以我們以 L2 為目標。L3 有幾條成本低的，例如匯出 Excel 防公式注入、門號遮蔽，我們也做了。
-第二個依據是 Vue 官方文件。因為 IIPS 是用 Vue 寫的，Vue 官方的 Security 頁有列出哪些寫法不安全，例如 v-html，我們也一起納入規則。
-右邊下面是這些依據放在專案的哪裡：規則本體是 frontend-security.instructions.md，每條後面都標 ASVS 條號，第 6 節對應 Vue 官方指南；copilot-instructions.md 是 Copilot 的入口，開專案時會自動載入；完整的逐條對照放在 docs/security 的對照文件。`,
-  `第一層：程式碼本身。（念兩點）
-下面是一個例子：如果 AI 直接用 window.open，網址是 javascript: 開頭也會被執行。改呼叫 safeOpenExternalUrl，就只允許 http 和 https。右邊是其他共用函式。`,
-  `第二層：靜態分析。（念兩點）
-這一層是確定性的：不管是人還是 AI 寫的，違規就不能 commit。下面是實際被擋下來時看到的訊息。`,
-  `第三層：驗證。一句話：部署前，Azure 會先把網站打開，確認安全設定真的有生效，才放行部署。
-為什麼要這樣做？因為設定檔寫對，不代表網站打開後真的有效，要實際連進去看才知道。
-（逐格念上面的流程）這一步只有推上 develop 時會執行。dev 和 stage 網站已經關閉，沒辦法部署後再去網站上檢查，所以改成部署前先檢查。
-（念「檢查哪些」）CSP 防的是 XSS，就是壞人把惡意程式塞進網頁；它也能防止別的網站把我們的頁面嵌進去騙人點擊。第三點的 .env 是放環境設定的檔案，.git 是程式碼的版本紀錄，這些都不該讓外面的人從網址下載到。第二點補充一下，畫面上的「只能用 HTTPS」，技術名稱叫 HSTS，就是告訴瀏覽器以後只能用加密的連線來開這個網站。
-下面是 Pipeline 上會看到的結果，沒通過就會停下來，不會部署。`,
-  `第四、五層：AI 審查和人工把關。一句話：AI 幫忙找問題，但擋不擋不是 AI 說了算，而是照固定的規則，必要時由人決定。
-（逐格念上面的流程）這裡的 AI 是公司內部的 AOAI，它看的規則就是前面第 7 頁那份。
-（念「怎麼決定」）release 是要上 stage 的版本，所以有嚴重問題就擋；develop 還在開發，只提醒不擋。
-嚴重問題的定義寫在給 AI 的指示裡，分兩類：一是可以被實際利用的資安漏洞，像金鑰外洩、XSS、把使用者導到惡意網站；二是確定會讓功能壞掉的修改，例如一定會出錯的程式。比較輕的，例如錯誤訊息透露太多內部資訊，列為中等，只提醒不擋。
-AI 連不上的時候也不會卡住部署，而是請人確認。如果人看過認為是 AI 看錯了，可以手動勾選放行，系統會記下是誰按的。
-另外，AI 自己評分沒把握的問題不會列出來，避免一堆誤報。`,
-  `最後總結，一句話：資安從靠人記得，變成自動把關。
-左邊是 IIPS 前端這次做的事，對應講者的五層。（念左邊五層）
-右邊是對 IIPS 的好處。（念右邊三點）第三點回應一開始的問題：AI 產出的程式碼越來越多，現在它和人寫的程式碼適用同一套檢查，品質標準不會因為誰寫的而不同。
-最後一句話：（念下面橫幅）以後每次發現 AI 寫錯，就把它變成一條自動檢查，防線會越來越完整。謝謝大家。`,
+  // 01 封面
+  `【開場，先深呼吸，看著大家】
+大家好，我是 Ken。
+今天想跟大家分享我下半年做的一個東西：
+我把公司的 Azure OpenAI，就是大家常聽到的 AOAI，接進 IIPS 前端的 Azure Pipeline，
+做成一個會幫忙審查程式的 AI，我叫它 AI Code Review Agent。
+
+【指右邊議程】
+今天大概分四個部分：
+第一，為什麼需要 AI 來審查；
+第二，AI 審查在整個防線裡面，放在哪個位置；
+第三，我會照實際的流程走一遍，從本機開發、到 Pipeline 裡的 AI 審查、再到部署；
+最後做個總結。
+好，那我們開始。`,
+  // 02 緣起
+  `【換頁】
+先講一下，為什麼會做這件事。我照時間軸，從左邊講到右邊。
+
+2025 年，我的重心主要放在前端架構調整，還有頁面的效能優化。
+
+到了 2025 年底，IDTT 的員工大會上，Peter 一直強調公司的資安。
+從那時候開始，資安就變成我們的優先事項。
+
+所以 2026 上半年，我在四個前端專案，IIPS、DMP、5G 共桿，還有 Gogoro UPS，
+加上了開發階段的資安防護。簡單講就是三件事：
+commit 之前，自動檢查有沒有把密碼、金鑰寫進程式；
+用 ESLint 擋掉危險的寫法；
+還有讓 AI 寫程式的時候，自動套用資安規則。
+
+到了下半年，就是今天的主題：把 AOAI 接進 Pipeline，做成 AI Code Review Agent。
+
+【指下面黑色那條】
+那為什麼要做？
+因為現在 AI 寫程式越來越快，改的東西越來越多，老實說，人已經看不完了。
+所以我就想，能不能讓 AI 在 Pipeline 裡幫忙審查？
+但是 AI 也會看錯。
+所以真正的問題是：讓 AI 幫忙審查，那這個審查本身，我們要怎麼信任它？`,
+  // 03 演講
+  `【換頁】
+這個問題，我是從一場演講找到方向的。
+
+YouTube 上有一個頻道叫 AI Engineer，他們會把研討會的演講免費放上網，到現在已經有一千五百場以上。
+我挑的這場，標題叫 All Code Is Slop, Except Mine。
+Slop 的意思，是 AI 大量產出、但品質很粗糙的程式。
+這個標題有點開玩笑，意思是「大家寫的都是垃圾，除了我的」。
+
+她要回答的，就是上面這個問題：AI 寫得比人看得快，要怎麼信任它？
+她的答案是：不能靠人多看幾眼，要靠專案的環境，自動幫你把關。
+
+【指四張卡片】
+下面四張卡片是她的四個重點，我一個一個講。
+
+第一，信任來自環境。
+不是閉著眼睛相信 AI，而是把它工作的環境弄好，讓它一開始就做對。
+
+第二，程式碼是 AI 最大的輸入。
+專案裡如果有偷懶的寫法，AI 會以為「喔，這個專案就是這樣寫」，然後一直複製。
+她舉了一個例子：AI 很愛用 setTimeout 來打補丁，還會寫註解幫自己找理由，結果整個專案到處都是計時器。
+
+第三，每糾正一次，就變成一個自動檢查。
+發現 AI 犯錯，不要只在規則檔多寫一行「請不要這樣做」，
+而是寫成 lint 規則，或從架構上讓它根本寫不出來。
+
+第四，先打基礎，再談自動化。
+流程本身是壞的，自動化只會讓爛程式產出得更快。所以先從一條 lint 規則開始就好。
+
+【指下面講者介紹】
+講者叫 Lauren Tan，她待過 Netflix 和 Meta 的 React 團隊，是 React Compiler 的核心成員，現在在 SpaceXSI 開發 Grok Bot。
+她一個月上線三千個 PR，團隊的 PR 被退回的比例，只有大概百分之零點五。
+所以她講的這套方法，是有實際成果在支撐的。
+
+她把這套方法整理成五層，我們看下一頁。`,
+  // 04 五層防線
+  `【換頁】
+這張圖就是她提出的五層防線。它是一個倒三角形，從上到下有五層。
+
+【指左邊箭頭】
+先看左邊這個箭頭，寫的是「成本」，上面低、下面高。
+這個成本，不是說導入要花多少錢，
+而是：每一次要靠這一層抓到問題，要付出多少代價。
+
+為什麼越下面越貴？我用三句話講：
+第一，上面的做一次就好，之後電腦自動擋；最下面的人工審查，每改一次程式，就要有人重看一次。
+第二，上面的檢查是確定的，寫錯一定擋；越下面越靠判斷，不管是 AI 還是人，都可能看漏。
+第三，程式量變多的時候，工具一樣擋得住；靠人看的話，就會越來越看不完。
+
+【指右邊每一層】
+接下來我從上往下，很快講一遍。
+
+第 1 層，程式碼本身。
+例如開外部網址，我們做一個共用函式，大家都用它，就不會有人忘記加安全設定。錯的寫法，根本寫不出來。
+
+第 2 層，靜態分析，就是 ESLint 這類工具。
+commit 的時候，幾秒鐘就檢查完，寫錯直接擋下來。
+
+第 3 層，驗證。
+把程式真的跑起來檢查。會多花幾分鐘，但還是電腦自動做。
+
+第 4 層，文字規則，就是我們寫給 AI 看的規則文件。
+寫起來很容易，但 AI 讀了不一定照做，所以靠不太住。
+
+第 5 層，人工審查。
+最花時間，人也會累、會漏看，所以放在最後一關。
+
+【指粉紅色那條】
+這邊要特別提醒一下：從上到下是「成本」的排序，不是執行的順序。
+像第 4 層的規則，其實是最早用到的，AI 一開始寫程式就會先讀。
+它排在第 4 層，是因為它沒有強制力。
+
+所以她的建議很簡單：同一個問題，能在上面擋，就不要留到下面。
+舉個例子，「不能用 v-html」這件事，
+與其寫在規則裡拜託 AI 注意，再請同事幫忙看，
+不如直接寫成 ESLint 規則，commit 的時候就擋掉。
+
+【指右下黑色那句】
+右下角這句是她的原話：
+每次糾正 AI 的時候，想想怎麼把它變成一條確定性的檢查，而不是在規則檔多加一行。
+
+這也是為什麼，我把 AI 審查放在最下面一層。
+它很有用，但它是最後一道防線，不是第一道。
+所以在我的設計裡，AI 負責找問題；真正決定擋不擋部署的，還是那些確定的檢查。`,
+  // 05 實際執行順序
+  `【換頁】
+剛剛那張是講者的原圖，排的是成本。
+這一頁，我把它換成 IIPS 實際的執行順序。
+
+【指右邊】
+右邊由上到下，就是真正發生的先後。每一步的底色，對應左邊倒三角的那一層。
+
+我一步一步講：
+第 1 步，寫程式的時候。AI 先讀資安規則，改用共用的資安函式。這是第 4 層加第 1 層。
+第 2 步，本機 commit。secretlint 擋金鑰，ESLint 擋危險寫法。這是第 2 層。
+第 3 步，Pipeline 建置。再跑一次 lint、型別檢查和資安測試。也是第 2 層。
+第 4 步，部署之前。把打包好的程式真的跑起來，看安全標頭有沒有送出去。這是第 3 層。
+第 5 步，Pipeline 審查。AOAI 讀同一份資安規則，審查這次的修改。這是第 5 層，由 AI 來做。
+第 6 步，最後，人看報告，做決定。也是第 5 層。
+
+大家可以看到，執行的順序跟層數不一樣。
+今天的主角，就是第 5 步和第 6 步：AI 先找問題，再由人決定。
+
+【指最上面那條三段流程】
+接下來我照流程一段一段講。
+最上面這一條，把整個流程分成三段：
+第一段，在自己電腦上開發；
+第二段，push 之後，Pipeline 裡的 AI 審查；
+第三段，Pipeline 的部署。
+後面每一頁，上面都會亮起現在講到哪一段。`,
+  // 06 ① 本機開發
+  `【換頁】
+先講第一段，本機開發。大家可以看到，上面亮的是「本機開發」。
+
+這一段有兩件事。
+
+【指左邊卡片】
+第一件，AI 寫程式的時候。
+AI 動手之前，會先讀我們的資安規則檔。
+
+這份規則不是我自己想的，是照 OWASP 的標準寫的。
+OWASP 是一個國際的非營利資安組織，業界很多資安規範都參考它。
+我用的是它的 ASVS 5.0，大家可以把它想成一份「應用程式的資安檢查清單」。
+它分成 L1、L2、L3 三個等級，越高越嚴格，我們的目標是 L1 加 L2。
+規則檔裡每一條都標了對應的條號，所以有人問「為什麼要這樣寫」，都查得到出處。
+另外也對照了大家比較常聽到的 OWASP Top 10，就是最常見的十大網站資安風險。
+
+【指下面那排標籤】
+規則總共分六類，就是下面這一排：
+機密處理、XSS 和使用者輸入、檔案上傳、敏感資料記錄、相依套件，還有 Vue 官方的資安指南。
+
+所以 AI 一開始就知道哪些寫法不能用。
+例如開外部網址，就要用我們的共用函式，不能自己寫。
+
+【指右邊卡片】
+第二件，git commit 的時候。
+我們設定了自動檢查，commit 的時候會跑兩個工具：
+secretlint，檢查有沒有不小心把金鑰、密碼寫進程式；
+ESLint，檢查有沒有用到危險的寫法，像 v-html、eval。
+只要有一個不過，commit 就失敗，程式根本送不出去。
+
+【指下面黑色那條】
+這兩關都過了，才會 push 上去，進入下一段：Pipeline 裡的 AI 審查。`,
+  // 07 ② AI 審查：AI 怎麼被呼叫
+  `【換頁】
+第二段，push 之後，進到 Pipeline 的 AI 審查。
+這一頁先講，AI 是怎麼被叫起來的。
+
+先解釋一個名詞：K8S。
+大家可以把它想成一個「幫我們跑程式的管理系統」。我們的 IIPS 網站，本來就部署在公司的 K8S 上。
+
+公司的 AOAI 有一個限制：只接受從 K8S 裡面連過來。
+可是 Pipeline 建置用的機器在 K8S 外面，直接連不到。
+所以我把它拆成四步，就是上面這四格，從左到右：
+
+第一，在建置機器上，先把這次改的程式整理好，把機密遮掉。
+第二，把它打包，放到公司的倉庫 Harbor。
+大家可以把它想成一個便當，裡面只裝審查需要的東西。
+第三，請 K8S 拿這個便當，開一個只用一次的小程式，叫做 Pod。
+因為它在 K8S 裡面，所以連得到 AOAI，由它把程式送給 AI 審查。
+第四，審查完，報告拿回 Pipeline，這個小程式就刪掉。
+
+【指左下】
+左下是送給 AI 的內容。
+我們不是把整個專案丟給 AI，只送這次改的東西，再加上直接相關的檔案。
+例如改了一個共用函式，就會一起送「誰在呼叫它」，AI 才看得出會不會影響到別的頁面。
+送出去之前，會先把金鑰這類東西遮掉。下面就是例子：原本的 token，被換成 REDACTED。
+
+【指右下】
+右下是安全上的設計，我挑兩個講：
+第一，AI 的金鑰不會寫成檔案留在機器上，用完就跟著刪掉。
+第二，AI 的回答會先過濾。因為 Pipeline 會把某些格式的文字當成指令來執行，
+不過濾的話，AI 的回答可能被當成指令。
+其他幾點，大家可以看一下畫面。`,
+  // 08 ② AI 審查：develop 與 release
+  `【換頁】
+還是在 AI 審查這一段。
+同一個 Agent，推到不同的分支，做的事情不一樣。
+
+【指左邊】
+左邊是推上 develop，就是平常開發的時候。
+AI 會審查這次改的程式，看三件事：有沒有資安漏洞、會不會讓功能壞掉、有沒有違反我們的分層架構。
+
+AI 找到的每個問題，都要標明它有多少把握：
+「已確認」，代表有程式碼當證據；
+「待確認」，代表需要人再補資料，或實際測試看看；
+「建議」，代表不影響功能。
+這樣看報告的人，就知道哪些要先看。
+
+在 develop，AI 只提醒，不會擋部署。
+因為我們還沒有足夠的資料，證明 AI 的誤判夠少。
+如果人確認 AI 看錯了，就登記在 triage-decisions.json 這個檔案，之後就不會再提醒。
+
+【指右邊】
+右邊是推上 release，就是要上 STAGE 的版本。
+這時候會先跑四組程式測試。
+因為 STAGE 外網是關的，所以這些測試是在建置機器上用假資料跑，不連 STAGE 網站。
+只要有一組失敗，就擋下 STAGE 部署。
+
+測試失敗的時候，AI 會看錯誤訊息，推測可能的原因。
+報告裡會把「測試證實的事實」跟「AI 推測的原因」分開寫，避免大家把 AI 的猜測當成結論。
+另外，也會檢查 develop 那時候找到的問題，現在有沒有人處理。
+
+【指下面黑色那條】
+這一段用一句話講：AI 負責找問題、找原因；擋不擋部署，交給下一段的規則。`,
+  // 09 ③ 部署
+  `【換頁】
+第三段，Pipeline 的部署。
+
+這一頁的標題就是重點：擋不擋部署，是由固定的規則決定，不是 AI。
+
+規則就是中間這張表，我由上往下念：
+第一，lint、型別檢查、secretlint、資安測試，只要有一個沒過，直接擋下。develop 和 release 都一樣。
+第二，release 的程式測試沒過，擋下 STAGE 部署。
+第三，AI 審查發現問題，只提醒，請人確認。
+第四，develop 找到的問題，到了 release 還沒人確認，會提出警告。
+第五，AOAI 連不上、沒審查完，會標成「審查未完成」，不算通過。
+
+所以大家可以看到：會擋的，只有確定的檢查和測試。
+AI 發現問題，只是提醒；
+AI 連不上的時候，也不會卡住部署，但報告會清楚寫「審查未完成」，不會被當成通過。
+
+【指下面兩點】
+部署完之後，還會自動檢查網站首頁和主程式能不能正常載入，
+再把 AI 審查的結論和部署結果，寫成一份報告。
+
+最後一點：我已經預留了一個設定，可以讓「AI 確認的嚴重問題」也擋部署。
+但現在還沒有足夠的資料證明 AI 夠準，所以先不打開。
+之後量過誤判的比例，再來決定。`,
+  // 10 總結
+  `【換頁】
+最後總結一下。
+
+這次做的事，用一句話講就是：AI 的角色，從「幫忙寫程式」，延伸到「幫忙把關」。
+
+Code Review Agent 在三個階段做的事：
+開發的時候，審查每一次修改，每個問題都標明 AI 有多少把握。
+測試的時候，release 測試失敗，AI 幫忙找原因，也追蹤 develop 的問題有沒有人處理。
+部署的時候，由確定的規則決定擋不擋，部署完再出一份報告。
+
+【放慢】
+最後一句話：
+確定的檢查負責擋，AI 負責找問題、找原因，最後由人來決定。
+
+以上是我今天的分享，謝謝大家。
+【停一下】大家有沒有什麼問題？`,
 ];

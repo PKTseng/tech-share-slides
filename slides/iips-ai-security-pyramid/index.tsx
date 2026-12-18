@@ -1,8 +1,5 @@
 import { type DesignSystem, type Page, type SlideMeta, useSlidePageNumber } from '@open-slide/core';
 import type { CSSProperties, ReactNode } from 'react';
-import evidenceDev from './assets/evidence-dev.png';
-import evidenceDeploy from './assets/evidence-deploy.png';
-import evidenceTest from './assets/evidence-test.png';
 
 export const design: DesignSystem = {
   palette: { bg: '#ffffff', text: '#1a1a1a', accent: '#d8737b' },
@@ -1048,38 +1045,36 @@ const DemoStep = ({ n, what, result, tone }: { n: string; what: string; result: 
 
 const DemoSetup: Page = () => (
   <div style={fill}>
-    <Header eyebrow="實際運行紀錄 · Demo 怎麼做" title="Demo：故意埋一個開放式重新導向，看哪一層抓得到" />
+    <Header eyebrow="實際運行紀錄 · Demo 怎麼做" title="Demo：故意拿掉權杖送出前的網址檢查，一條龍看三段把關" />
     <FlowTracker active="review" note="實際運行紀錄" />
     <div style={{ position: 'absolute', left: PAD, top: 262, width: 900, display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <CodeBox label="故意加的這段：src/views/RepairManagement/RepairManagement.vue" size={22}>
-        <div style={{ color: '#8a8a8a' }}>// 其他來源頁面：直接回到 returnTo 指定的網址</div>
-        <div>const returnTo = route.query.returnTo</div>
-        <div>{"if (typeof returnTo === 'string' && returnTo.length > 0) {"}</div>
-        <Bad>{'  window.location.href = returnTo   ← 沒檢查就跳轉'}</Bad>
-        <div>{'  return'}</div>
-        <div>{'}'}</div>
+      <CodeBox label="故意改這段：src/api/axios/axiosIns.ts（第 103 行）" size={21}>
+        <div style={{ color: '#8a8a8a' }}>// 原本：只對站內受保護 API 附加 Bearer</div>
+        <Good>{'- if (authStore.accessToken && isProtectedAuthRequest(url) && !isExternal(url)) {'}</Good>
+        <div style={{ color: '#8a8a8a', marginTop: 6 }}>// Demo 改成：有權杖就一律附加 Bearer</div>
+        <Bad>{'+ if (authStore.accessToken) {   ← 沒檢查目標網址就送出權杖'}</Bad>
+        <div>{"    config.headers.set('Authorization', `Bearer ${token}`)"}</div>
+        <div>{'  }'}</div>
       </CodeBox>
       <div style={{ background: panel, borderRadius: 14, padding: '16px 28px', display: 'flex', flexDirection: 'column', gap: 6 }}>
         <div style={{ fontSize: 26, fontWeight: 800, color: red }}>錯在哪</div>
         <Bullet size={24}>
-          <Nb>returnTo</Nb> 來自網址參數，誰都能改：<Nb>?returnTo=https://釣魚網站</Nb>，編輯完就被導走
+          呼叫 <Nb>/noauth/*</Nb> 或外部第三方網址時，也會自動帶上登入者的 Bearer 權杖
         </Bullet>
-        <Bullet size={24}>
-          塞 <Nb>javascript:…</Nb> 還能直接執行腳本
-        </Bullet>
-        <Bullet size={24}>違反專案資安規則第 2 節：route.query 不能直接當網址導頁（ASVS 3.7.2）</Bullet>
+        <Bullet size={24}>第三方服務拿到權杖，就能冒用目前登入者的權限存取資料</Bullet>
+        <Bullet size={24}>語法與型別完全合法，ESLint 與 secretlint 都不會報錯</Bullet>
       </div>
     </div>
-    <div style={{ position: 'absolute', left: 1080, right: PAD, top: 262, display: 'flex', flexDirection: 'column', gap: 22 }}>
-      <div style={{ fontSize: 24, fontWeight: 800, color: muted, letterSpacing: '0.06em' }}>觸發流程</div>
-      <DemoStep n="1" what="本機 git commit" tone={green} result="secretlint、ESLint 通過（ESLint 只擋寫死的 javascript: 字串）" />
-      <DemoStep n="2" what="push 到 develop" tone={green} result="Pipeline 自動開始：develop_20261217.5" />
-      <DemoStep n="3" what="Pipeline 自動檢查" tone={green} result="lint、型別檢查、資安測試 通過" />
-      <DemoStep n="4" what="AI 審查抓到，標「已確認」" tone={red} result="報告內容在下一頁" />
-      <DemoStep n="5" what="截圖後 revert" tone={faint} result="commit 56000243 已移除這段程式" />
+    <div style={{ position: 'absolute', left: 1080, right: PAD, top: 262, display: 'flex', flexDirection: 'column', gap: 20 }}>
+      <div style={{ fontSize: 24, fontWeight: 800, color: muted, letterSpacing: '0.06em' }}>實際走完三段流程</div>
+      <DemoStep n="1" what="本機 commit ＋ develop 自動檢查" tone={green} result="secretlint、ESLint、型別、資安測試全部放行" />
+      <DemoStep n="2" what="develop：AI 審查抓到，標「待確認」" tone={amber} result="develop_20261218.4 只提醒不擋部署（下一頁）" />
+      <DemoStep n="3" what="release：測試閘道直接擋下 STAGE" tone={red} result="API 整合測試失敗，AI 推測出具體根因（第 12 頁）" />
+      <DemoStep n="4" what="依報告修正並登記確認紀錄" tone={green} result="補回網址檢查，登記於 triage-decisions.json" />
+      <DemoStep n="5" what="重推 release，測試全過並驗證上線" tone={green} result="部署後自動驗首頁與主程式，產出同一份報告" />
     </div>
     <Banner top={872}>
-      自動檢查全部放行，<Hi>只有 AI 審查抓到</Hi>；後面 release 被擋不是安排的。
+      同一個洞跑完三段：靜態檢查放行 → <Hi>develop AI 先提醒</Hi> → <Hi>release 測試直接擋下並由 AI 診斷原因</Hi>。
     </Banner>
     <Footer />
   </div>
@@ -1123,18 +1118,12 @@ const RLine = ({ head, children }: { head?: ReactNode; children?: ReactNode }) =
   </div>
 );
 
-// 縮圖上的框：位置用截圖寬高的百分比
-const ThumbBox = ({ left, top, width, height }: { left: string; top: string; width: string; height: string }) => (
-  <div style={{ position: 'absolute', left, top, width, height, border: '3px solid var(--osd-accent)', borderRadius: 4 }} />
-);
-
 const QuotePage = ({
   n,
   phase,
   stage,
   title,
   quote,
-  thumb,
   points,
   source,
   label = 'AI 審查報告 · 原文摘錄',
@@ -1145,7 +1134,6 @@ const QuotePage = ({
   title: string;
   label?: string;
   quote: ReactNode;
-  thumb: ReactNode;
   points: { lead: string; text: ReactNode }[];
   source: Evidence;
 }) => (
@@ -1172,22 +1160,26 @@ const QuotePage = ({
       <div style={{ fontSize: 22, color: '#a8a8a8', letterSpacing: '0.04em' }}>{label}</div>
       {quote}
     </div>
-    <div style={{ position: 'absolute', left: 1260, right: PAD, top: 262 }}>
-      <div style={{ fontSize: 20, color: muted, marginBottom: 8 }}>原始畫面（框起處即左邊摘錄）</div>
-      <a
-        href={source.url}
-        target="_blank"
-        rel="noopener noreferrer"
-        style={{ display: 'block', position: 'relative', border: `2px solid ${faint}`, borderRadius: 8, overflow: 'hidden' }}
+    <div style={{ position: 'absolute', left: 1260, right: PAD, top: 262, display: 'flex', flexDirection: 'column', gap: 32 }}>
+      <div
+        style={{
+          background: panel,
+          borderRadius: 'var(--osd-radius)',
+          padding: '22px 26px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: 14,
+        }}
       >
-        {thumb}
-      </a>
-      <div style={{ marginTop: 14 }}>
-        <ReportLink href={source.url} />
+        <div style={{ fontSize: 20, fontWeight: 800, color: muted, letterSpacing: '0.06em' }}>原始執行紀錄</div>
+        <div style={{ fontFamily: mono, fontSize: 22, fontWeight: 700 }}>{source.build}</div>
+        <div>
+          <ReportLink href={source.url} size={24} />
+        </div>
       </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 20, marginTop: 30 }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>
         {points.map((p) => (
-          <Point key={p.lead} lead={p.lead} size={26}>
+          <Point key={p.lead} lead={p.lead} size={28}>
             {p.text}
           </Point>
         ))}
@@ -1205,40 +1197,38 @@ const EvidenceDev: Page = () => (
     n={1}
     phase="開發"
     stage="review"
-    title="commit 檢查全部通過，AI 審查抓到一個開放式重新導向"
+    title="靜態檢查全部放行，AI 審查抓到權杖外洩風險"
     quote={
       <>
-        <div style={{ fontSize: 36, fontWeight: 800 }}>AI 審查發現 1 項問題，請人工確認</div>
+        <div style={{ fontSize: 36, fontWeight: 800 }}>AI 審查發現 2 項問題，請人工確認</div>
         <div style={{ borderLeft: '5px solid var(--osd-accent)', paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <RLine head="1. 未驗證的 returnTo 可導致外部導向與腳本執行">
-            <span style={{ color: '#7ee2a8', fontWeight: 800 }}>（已確認）</span>
+          <RLine head="1. 外部請求也會收到登入權杖">
+            <span style={{ color: '#ffd27d', fontWeight: 800 }}>（待確認）</span>
           </RLine>
           <RLine>
-            <RCode>src/views/RepairManagement/RepairManagement.vue:182</RCode>
+            <RCode>src/api/axios/axiosIns.ts:103</RCode>
           </RLine>
           <RLine head="影響：">
-            攻擊者可構造帶有指定 <RCode>returnTo</RCode> 的連結，誘使已登入使用者完成案件編輯後跳至釣魚網站；若瀏覽器執行{' '}
-            <RCode>javascript:</RCode> 導航，腳本可能在應用程式來源取得使用者頁面權限……
+            若有頁面或 API 封裝以此實例呼叫第三方服務，該服務會取得目前登入者的權杖，可能存取其授權範圍內的資料或操作。
           </RLine>
           <RLine head="修正：">
-            不要將未驗證的 query 值直接交給 <RCode>window.location.href</RCode>。優先使用固定的 route name 或來源白名單。
+            恢復只對受保護的站內 API 附加權杖的條件；若確有串接需求，改用獨立 <RCode>axios</RCode> 實例或受信任來源白名單。
           </RLine>
         </div>
-        <RLine head="範圍：">上一次成功建置（6457db0e）→ HEAD，1 個檔案。</RLine>
-      </>
-    }
-    thumb={
-      <>
-        <img src={evidenceDev} alt="develop_20261217.5 的 AI 審查報告原始畫面" style={{ display: 'block', width: '100%' }} />
-        <ThumbBox left="0.4%" top="55%" width="99%" height="23%" />
+        <RLine head="備註：">AI 依上下文未見實際外部呼叫點，因此誠實標為「待確認」；不誇大把握度。</RLine>
       </>
     }
     points={[
-      { lead: '已確認', text: '指出檔案和行號，有程式碼當證據' },
-      { lead: '只提醒', text: '不擋部署，請工程師確認或登記誤報' },
-      { lead: '範圍', text: '只審查上次成功建置到這次的 1 個檔案' },
+      { lead: '標明把握度', text: '點出檔案與行號，並說明因未見外部呼叫端先標「待確認」' },
+      { lead: '只提醒不擋', text: 'post-deploy 標示「有待確認項目（未阻擋）」' },
+      { lead: '持續追蹤', text: '未處理前，推上 release 會再列出來提醒' },
     ]}
-    source={{ build: 'develop_20261217.5', date: '2026-12-17', commit: 'ca87ad6（為示範刻意埋入，已 revert）', url: buildUrl(239145) }}
+    source={{
+      build: 'develop_20261218.4',
+      date: '2026-12-18',
+      commit: '8af2f71e（為示範刻意埋入，已還原）',
+      url: buildUrl(239199),
+    }}
   />
 );
 
@@ -1247,42 +1237,40 @@ const EvidenceTest: Page = () => (
     n={2}
     phase="測試"
     stage="review"
-    title="release 第一次跑測試閘道：1 項沒過，STAGE 部署就被擋下"
+    title="同一個洞推上 release：測試直接擋下 STAGE，AI 診斷根因"
     quote={
       <>
-        <div style={{ fontSize: 34, fontWeight: 800 }}>
+        <div style={{ fontSize: 33, fontWeight: 800 }}>
           <Badge n="①" />
           已阻擋 Stage 部署：1 項自動檢查或自動測試未通過
         </div>
-        <RLine head="執行結果：">總計 102｜通過 101｜失敗 1</RLine>
-        <RLine>❌ 共用模組與規則回歸測試：通過 29／失敗 1</RLine>
+        <RLine head="執行結果：">總計 101｜通過 100｜失敗 1（耗時 15 秒）</RLine>
+        <RLine>❌ API 整合與錯誤處理測試：通過 3／失敗 1</RLine>
         <RLine head={<><Badge n="②" />develop 審查問題的追蹤</>} />
         <RLine>
-          [尚未確認]（高）未驗證的 returnTo 可導致外部導向與腳本執行 — <RCode>RepairManagement.vue:182</RCode>
+          [仍未解決]（嚴重）外部請求也會收到登入權杖 — <RCode>axiosIns.ts:103</RCode>
         </RLine>
         <RLine head={<><Badge n="③" />已由測試證實的失敗（事實）</>} />
         <RLine>
-          <RCode>eslint-rules/layer-boundaries.test.mjs</RCode>：detected duplicate test case
+          <RCode>api-integration.test.mjs</RCode>：預期 <RCode>null</RCode>，實際收到 <RCode>Bearer [REDACTED:TOKEN]</RCode>
         </RLine>
         <RLine head="AI 推測的可能根本原因（推測，需開發者驗證）" />
-        <RLine>AOAI 沒有提出具體的推測原因，請直接依測試的錯誤堆疊排查。</RLine>
-      </>
-    }
-    thumb={
-      <>
-        <img src={evidenceTest} alt="release_20261217.1 的審查報告原始畫面" style={{ display: 'block', width: '100%' }} />
-        <ThumbBox left="0.3%" top="0.3%" width="37%" height="5.4%" />
-        <ThumbBox left="0.3%" top="23.6%" width="76%" height="3%" />
-        <ThumbBox left="0.3%" top="38%" width="99%" height="22.5%" />
-        <ThumbBox left="0.3%" top="62%" width="99%" height="22%" />
+        <RLine>
+          <RCode>axiosIns.ts</RCode> 無條件設定 <RCode>Authorization</RCode>，diff 顯示受保護路徑與非外部網址檢查已被移除；建議恢復判斷。
+        </RLine>
       </>
     }
     points={[
-      { lead: '① 由測試決定', text: '1 項沒過，STAGE 部署直接擋下' },
-      { lead: '② 追蹤', text: 'develop 還沒確認的問題，到 release 再列一次' },
-      { lead: '③ 分開寫', text: '測試證實的事實和 AI 推測分開列' },
+      { lead: '① 由測試擋', text: 'API 整合測試失敗，STAGE 部署直接擋下' },
+      { lead: '② 跨分支追蹤', text: 'develop 抓到的同一題，到 release 標「仍未解決」' },
+      { lead: '③ 事實與推測分開', text: '錯誤裡的 token 已遮罩，AI 精準指出移除檢查的根因' },
     ]}
-    source={{ build: 'release_20261217.1', date: '2026-12-17', commit: 'a3335d8', url: buildUrl(239164) }}
+    source={{
+      build: 'release_20261218.2',
+      date: '2026-12-18',
+      commit: '2256371e',
+      url: 'https://dev.azure.com/FET-IDTT/prod-iips/_build',
+    }}
   />
 );
 
@@ -1291,54 +1279,48 @@ const EvidenceDeploy: Page = () => (
     n={3}
     phase="部署"
     stage="deploy"
-    title="部署完自動驗證，結果和 AI 結論寫成同一份報告"
-    label="部署後報告（post-deploy）· 原文摘錄"
+    title="修正並登記後重推：101 項全過、部署完成且同一份報告驗收"
+    label="部署後報告（post-deploy ＋ report）· 原文摘錄"
     quote={
       <>
-        <div style={{ fontSize: 40, fontWeight: 800 }}>
+        <div style={{ fontSize: 38, fontWeight: 800 }}>
+          <Badge n="①" />
           部署結果（stage）：<span style={{ color: '#7ee2a8' }}>✅ 網站正常</span>
         </div>
-        <div style={{ fontSize: 30, fontWeight: 800 }}>下一步：無須額外處理。</div>
-        <div style={{ display: 'grid', gridTemplateColumns: '290px 1fr', rowGap: 14, columnGap: 20, fontSize: 27, lineHeight: 1.45, marginTop: 8 }}>
-          <b>網址</b>
-          <RCode>https://iips-stag.fareastone.com.tw</RCode>
-          <b>
-            <Badge n="③" />
-            Commit
-          </b>
-          <RCode>714f31888b71f079e40a90cd5474c22a7dff9d5b</RCode>
-          <b>
-            <Badge n="③" />
-            建置編號
-          </b>
-          <RCode>release_20261218.1</RCode>
-          <b>
-            <Badge n="②" />
-            AI Code Review
-          </b>
-          <span>✅ 沒有發現問題</span>
-          <b>
-            <Badge n="①" />
-            驗證內容
-          </b>
+        <div style={{ display: 'grid', gridTemplateColumns: '270px 1fr', rowGap: 10, columnGap: 18, fontSize: 25, lineHeight: 1.4 }}>
+          <b>網址 ／ 建置</b>
+          <span>
+            <RCode>https://iips-stag.fareastone.com.tw</RCode>（<RCode>release_20261218.3</RCode>）
+          </span>
+          <b>驗證內容</b>
           <span>
             首頁 HTTP 200，主程式 <RCode>/assets/index-DliBHNHC.js</RCode> HTTP 200
           </span>
+          <b>AI Code Review</b>
+          <span>⚠️ 有待確認項目（未阻擋：AI 只提醒，不擋部署）</span>
+        </div>
+        <div style={{ borderTop: '1px solid #4a4a4a', paddingTop: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <RLine head={<><Badge n="②" />release 程式測試結果：</>}>
+            總計 101｜通過 101｜失敗 0（API 整合測試 4／4 通過）
+          </RLine>
+          <RLine head={<><Badge n="③" />develop 審查問題追蹤：</>}>
+            <span style={{ color: '#7ee2a8', fontWeight: 800 }}>[已修正]</span>（嚴重）外部請求也會收到登入權杖 —{' '}
+            <RCode>axiosIns.ts:103</RCode>
+          </RLine>
         </div>
       </>
     }
-    thumb={
-      <>
-        <img src={evidenceDeploy} alt="release_20261218.1 部署到 STAGE 後的驗證報告原始畫面" style={{ display: 'block', width: '100%' }} />
-        <ThumbBox left="0.5%" top="16%" width="60%" height="82%" />
-      </>
-    }
     points={[
-      { lead: '① 自動驗證', text: '部署後檢查首頁和主程式都能載入' },
-      { lead: '② 同一份報告', text: 'AI 審查結論一起列出，這次沒有發現問題' },
-      { lead: '③ 可回查', text: '附建置編號和 commit，可查回是哪次修改' },
+      { lead: '① 部署後自動驗', text: '檢查首頁與主程式皆 HTTP 200，判定網站正常' },
+      { lead: '② 測試全綠放行', text: '101 項測試全部通過，API 整合測試從失敗變通過' },
+      { lead: '③ 追蹤閉環', text: 'axiosIns 問題已標「已修正」，剩餘低風險項只提醒不擋' },
     ]}
-    source={{ build: 'release_20261218.1', date: '2026-12-18', commit: '714f318', url: buildUrl(239190) }}
+    source={{
+      build: 'release_20261218.3',
+      date: '2026-12-18',
+      commit: '621919cd（修正提交 bae43a65 合併後部署）',
+      url: 'https://dev.azure.com/FET-IDTT/prod-iips/_build',
+    }}
   />
 );
 
@@ -1675,101 +1657,87 @@ AI 連不上的時候，也不會卡住部署，但報告會清楚寫「審查�
 之後量過誤判的比例，再來決定。`,
   // 10 Demo 怎麼做
   `【換頁】
-前面講的都是設計。接下來我直接拿實際跑出來的紀錄給大家看。
-先講第一個 demo 是怎麼做的。
+前面講的都是設計。接下來我拿真實跑完 Azure Pipeline 的紀錄，帶大家看一遍同一個漏洞怎麼走完三段。
 
 【指左邊程式碼】
-我在維修案件管理頁，故意加了這一段。
-意思是：編輯完之後，照網址上的 returnTo 參數跳轉。
-問題在紅色這一行：returnTo 沒有檢查，就直接交給 window.location.href。
+我在共用的 API 攔截器 axiosIns.ts 裡，故意動了兩行。
+原本的程式會檢查：只有呼叫站內受保護的 API，才附加登入者的 Bearer 權杖。
+我把它改成紅色這一行：只要有權杖就一律附加，不檢查目標網址。
 
 【指「錯在哪」】
-returnTo 是網址參數，誰都能改。
-別人可以傳一個連結，讓使用者編輯完就被導到釣魚網站；
-塞 javascript: 的話，還能直接執行腳本。
-這違反我們資安規則第 2 節，route.query 不能直接拿來導頁。
+這樣一改，只要有地方呼叫 /noauth 開頭的公開接口，或是外部第三方服務，登入者的權杖就會跟著送出去。
+但這段程式的語法、型別完全合法，ESLint 和 secretlint 都不會報錯。
 
 【指右邊流程，從 1 講到 5】
-1，本機 commit：secretlint、ESLint 都通過。ESLint 只擋寫死在程式裡的 javascript: 字串，這裡是從參數來的，擋不到。
-2，push 到 develop，Pipeline 自動開始跑。
-3，Pipeline 裡的 lint、型別檢查、資安測試，也都通過。
-4，最後是 AI 審查抓到的，標成「已確認」。報告在下一頁。
-5，截完圖，我就把這段 revert 掉了。
+1，本機 commit 和 develop 的自動檢查全部通過。
+2，進到 develop 的 AI 審查，AI 馬上抓到這個問題，標成「待確認」，只提醒不擋部署。
+3，接著我刻意不修，直接把同一個版本合併推上 release。結果 release 的 API 整合測試直接失敗、擋下 STAGE 部署，同時 AI 推測出精準的根因。
+4，最後我照報告把檢查補回來、登記在確認紀錄裡。
+5，再推一次 release，測試全過、部署完成。
 
 【指下面黑色那條】
-前面的自動檢查全部放行，只有 AI 審查抓到。這就是第四頁講的，AI 審查是最後一道防線。
-也先說清楚：故意安排的只有這個漏洞。後面 release 被擋，是真的發生的測試問題，不是安排的。`,
+同一個洞，靜態檢查放行，develop 由 AI 先提醒，release 由確定性測試直接擋下、並由 AI 幫忙找原因。我們直接看這幾份真實報告。`,
   // 11 實際運行紀錄：開發
   `【換頁】
-這是 AI 審查的報告，12 月 17 號的 develop，建置編號 develop_20261217.5。
+第一份紀錄，是推上 develop 的報告，建置編號 develop_20261218.4。
 
 【指左邊的報告摘錄】
-左邊是 AI 報告的原文摘錄，右上角是原始畫面，框起來的地方就是這一段。
+左邊是報告原文摘錄，右上角直接附了 Azure DevOps 原始報告連結，可以隨時點進去查。
 
 【指右邊第一點】
-第一，已確認。
-AI 指出是哪個檔案、第幾行，因為有程式碼當證據，所以標成「已確認」。
-它也寫了影響和修正方向：不要把沒驗證過的 query 直接交給 window.location.href。
+第一，標明把握度。
+AI 精準指出是 axiosIns.ts 第 103 行，說明「外部請求也會收到登入權杖」，也給了具體的修正方式。
+而且它很誠實：因為這次送審的上下文沒看到實際呼叫外部網址的地方，所以標成「待確認」，不會亂誇大。
 
 【指右邊第二點】
-第二，只提醒。
-報告的標題是「請人工確認」，它不會擋部署。
-工程師確認是問題就排入修正；如果是誤判，就登記在誤報紀錄。
+第二，只提醒不擋。
+這一次的 post-deploy 標示「有待確認項目（未阻擋）」，它不會卡住開發。
 
 【指右邊第三點】
-第三，範圍。
-最下面寫了，它只審查上次成功建置到這次的修改，這次只有 1 個檔案。`,
+第三，持續追蹤。
+只要工程師還沒修正或登記確認，推上 release 的時候系統還會再列出來。我們看下一頁。`,
   // 12 實際運行紀錄：測試
   `【換頁】
-第二份紀錄，是推上 release 的時候。
-這是 12 月 17 號的 release，建置編號 release_20261217.1。
-這也是 release 第一次真的跑這個測試閘道，結果它就擋下了一次部署。
+第二份紀錄，就是我把同一個帶洞的版本合併推上 release，建置編號 release_20261218.2。
 
 【指框 ①】
-第一，由測試決定。
-release 會先跑四組程式測試，總共 102 項，這次有 1 項沒過。
-大家看最上面：「已阻擋 Stage 部署」。只要有一項沒過，就不會部署到 STAGE。
-這邊要特別說清楚：擋下來的是測試，不是 AI。
+第一，由測試擋下部署。
+四組程式測試共 101 項，有 1 項沒過，就是 API 整合與錯誤處理測試。
+標題直接寫「已阻擋 Stage 部署」。再次強調，擋下來的是確定性測試，不是 AI。
 
 【指框 ②】
-第二，追蹤。
-develop 那時候 AI 找到、但還沒有人確認的問題，到了 release 會再列一次。
-第一條就是上一頁那個 returnTo 的問題。
-它已經 revert 了，但還沒有人登記確認，所以系統會一直提醒，直到有人處理。
+第二，跨分支追蹤。
+第二段「develop 審查問題的追蹤」，直接把上一頁 develop 抓到的 axiosIns.ts 第 103 行列出來，標成「仍未解決」。
 
 【指框 ③】
-第三，分開寫。
-「已由測試證實的失敗」是事實：哪一個測試、錯誤訊息是什麼。
-下面「AI 推測的可能根本原因」是推測，標明需要開發者驗證。
-這次 AI 也老實說，它沒有具體的推測，請直接看測試的錯誤。
-這樣看報告的人，不會把 AI 的猜測當成結論。`,
+第三，事實與推測分開。
+「已由測試證實的失敗」列出事實：測試預期不該送權杖，實際卻收到 Bearer，而且連錯誤訊息裡的 token 都被自動遮罩成 REDACTED。
+下面「AI 推測的可能根本原因」，AI 結合 diff 跟錯誤訊息，直接點出是 axiosIns.ts 移除了受保護路徑與非外部網址檢查，並給出修正方向。
+工程師打開這份報告，十秒就知道要改哪一行。`,
   // 13 實際運行紀錄：部署
   `【換頁】
-最後一份紀錄，是部署完的報告。
-上一頁 release 被擋之後，我修好那個測試；AI 在 develop 提出的幾個問題，也都修正並登記了。
-這是 12 月 18 號的 release，建置編號 release_20261218.1，四組測試全部通過，部署到 STAGE。
+最後一份紀錄，是修正完、登記好確認紀錄後再推一次 release，建置編號 release_20261218.3。
 
 【指 ①】
-第一，自動驗證。
-部署完，Pipeline 會自動檢查網站首頁和主程式能不能正常載入。
-首頁和主程式都回 HTTP 200，所以判定「網站正常」。
+第一，部署後自動驗證。
+部署完，Pipeline 會自動檢查 STAGE 網站的首頁和主程式能不能正常載入。
+兩個都回 HTTP 200，判定「網站正常」，而且跟 AI 審查結論寫在同一份報告裡。
 
 【指 ②】
-第二，同一份報告。
-部署結果和 AI 審查的結論，放在同一份報告裡。
-這次 AI 這欄是「沒有發現問題」，因為前面提出的問題都處理完了。
-如果有待確認的項目，這欄會寫「有待確認項目，未阻擋」：AI 只提醒，不擋部署。
+第二，測試全綠放行。
+四組共 101 項程式測試全部通過，剛剛失敗的 API 整合測試也從失敗變成 4 項全過，所以這次放行部署。
 
 【指 ③】
-第三，可回查。
-每份報告都附建置編號和 commit，出了問題可以一路查回是哪一次修改。
+第三，追蹤閉環。
+大家看下面 develop 審查問題追蹤：剛剛那條嚴重的 axiosIns 問題，現在標成綠色的「已修正」。
+至於上面 AI Code Review 顯示「有待確認項目，未阻擋」，是因為還有一條低風險的舊測試紀錄尚未登記；這也剛好驗證我們前面的設計：AI 只提醒，不會擋部署。
 
 【補充，被問到再講】
 develop 部署到 DEV 的時候，驗證那一欄會寫「未驗證：驗證機器無法連線」。
 因為 DEV 外網依資安規定關閉，驗證機器連不到。
 連不到就老實標「未驗證」，不會被當成通過。
 
-所以前面講的設計，這幾頁就是它真的在跑的紀錄。`,
+從發現、阻擋、診斷到修正部署，這三份就是同一個案例完整跑完的真實紀錄。`,
   // 14 總結
   `【換頁】
 最後總結一下。

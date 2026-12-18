@@ -892,7 +892,7 @@ const AiCall: Page = () => (
       <Bullet size={26}>只送這次的修改</Bullet>
       <Bullet size={26}>加上「引用了誰、被誰引用」的檔案，各一層</Bullet>
       <Bullet size={26}>控制檔案數和字數上限，沒送的寫進報告</Bullet>
-      <Bullet size={26}>送出前遮掉金鑰、權杖、IP、Email</Bullet>
+      <Bullet size={26}>送出前遮掉金鑰、Token、IP、Email</Bullet>
       <CodeBox label="例：送出前的遮罩" size={20}>
         <Bad>{"- Authorization: 'Bearer eyJhbGciOi...'"}</Bad>
         <Good>{"+ Authorization: 'Bearer [REDACTED:JWT]'"}</Good>
@@ -1015,7 +1015,7 @@ const ReportLink = ({ href, size = 22 }: { href: string; size?: number }) => (
   </a>
 );
 
-// ── Demo 設計：故意埋的漏洞與觸發流程 ──
+// ── 驗證案例設計與觸發流程 ──
 
 // 觸發流程的一步：編號、做了什麼、結果
 const DemoStep = ({ n, what, result, tone }: { n: string; what: string; result: ReactNode; tone: string }) => (
@@ -1045,23 +1045,23 @@ const DemoStep = ({ n, what, result, tone }: { n: string; what: string; result: 
 
 const DemoSetup: Page = () => (
   <div style={fill}>
-    <Header eyebrow="實際運行紀錄 · Demo 怎麼做" title="Demo：故意拿掉權杖送出前的網址檢查，一條龍看三段把關" />
+    <Header eyebrow="實際運行紀錄 · 驗證案例設計" title="驗證案例：移除 Token 網址檢查，實測開發到部署的三階段把關" />
     <FlowTracker active="review" note="實際運行紀錄" />
     <div style={{ position: 'absolute', left: PAD, top: 262, width: 900, display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <CodeBox label="故意改這段：src/api/axios/axiosIns.ts（第 103 行）" size={21}>
-        <div style={{ color: '#8a8a8a' }}>// 原本：只對站內受保護 API 附加 Bearer</div>
+      <CodeBox label="驗證調整：src/api/axios/axiosIns.ts（第 103 行）" size={21}>
+        <div style={{ color: '#8a8a8a' }}>// 原本：僅對站內受保護 API 帶入登入 Token</div>
         <Good>{'- if (authStore.accessToken && isProtectedAuthRequest(url) && !isExternal(url)) {'}</Good>
-        <div style={{ color: '#8a8a8a', marginTop: 6 }}>// Demo 改成：有權杖就一律附加 Bearer</div>
-        <Bad>{'+ if (authStore.accessToken) {   ← 沒檢查目標網址就送出權杖'}</Bad>
+        <div style={{ color: '#8a8a8a', marginTop: 6 }}>// 驗證案例：移除目標網址檢查，只要已登入就一律帶入</div>
+        <Bad>{'+ if (authStore.accessToken) {   ← 未檢查目標網址即送出 Token'}</Bad>
         <div>{"    config.headers.set('Authorization', `Bearer ${token}`)"}</div>
         <div>{'  }'}</div>
       </CodeBox>
       <div style={{ background: panel, borderRadius: 14, padding: '16px 28px', display: 'flex', flexDirection: 'column', gap: 6 }}>
-        <div style={{ fontSize: 26, fontWeight: 800, color: red }}>錯在哪</div>
+        <div style={{ fontSize: 26, fontWeight: 800, color: red }}>風險說明</div>
         <Bullet size={24}>
-          呼叫 <Nb>/noauth/*</Nb> 或外部第三方網址時，也會自動帶上登入者的 Bearer 權杖
+          呼叫 <Nb>/noauth/*</Nb> 或外部第三方網址時，也會自動帶上登入者的 Bearer Token
         </Bullet>
-        <Bullet size={24}>第三方服務拿到權杖，就能冒用目前登入者的權限存取資料</Bullet>
+        <Bullet size={24}>第三方服務取得 Token 後，就能冒用目前登入者的權限存取資料</Bullet>
         <Bullet size={24}>語法與型別完全合法，ESLint 與 secretlint 都不會報錯</Bullet>
       </div>
     </div>
@@ -1074,7 +1074,7 @@ const DemoSetup: Page = () => (
       <DemoStep n="5" what="重推 release，測試全過並驗證上線" tone={green} result="部署後自動驗首頁與主程式，產出同一份報告" />
     </div>
     <Banner top={872}>
-      同一個洞跑完三段：靜態檢查放行 → <Hi>develop AI 先提醒</Hi> → <Hi>release 測試直接擋下並由 AI 診斷原因</Hi>。
+      同一項資安風險走完完整流程：靜態檢查放行 → <Hi>develop AI 預警</Hi> → <Hi>release 測試阻擋並由 AI 診斷根因</Hi>。
     </Banner>
     <Footer />
   </div>
@@ -1197,22 +1197,22 @@ const EvidenceDev: Page = () => (
     n={1}
     phase="開發"
     stage="review"
-    title="靜態檢查全部放行，AI 審查抓到權杖外洩風險"
+    title="靜態檢查全部放行，AI 審查抓到 Token 外洩風險"
     quote={
       <>
         <div style={{ fontSize: 36, fontWeight: 800 }}>AI 審查發現 2 項問題，請人工確認</div>
         <div style={{ borderLeft: '5px solid var(--osd-accent)', paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <RLine head="1. 外部請求也會收到登入權杖">
+          <RLine head="1. 外部請求也會收到登入 Token">
             <span style={{ color: '#ffd27d', fontWeight: 800 }}>（待確認）</span>
           </RLine>
           <RLine>
             <RCode>src/api/axios/axiosIns.ts:103</RCode>
           </RLine>
           <RLine head="影響：">
-            若有頁面或 API 封裝以此實例呼叫第三方服務，該服務會取得目前登入者的權杖，可能存取其授權範圍內的資料或操作。
+            若有頁面或 API 封裝以此實例呼叫第三方服務，該服務會取得目前登入者的 Token，可能存取其授權範圍內的資料或操作。
           </RLine>
           <RLine head="修正：">
-            恢復只對受保護的站內 API 附加權杖的條件；若確有串接需求，改用獨立 <RCode>axios</RCode> 實例或受信任來源白名單。
+            恢復只對受保護的站內 API 帶入 Token 的條件；若確有串接需求，改用獨立 <RCode>axios</RCode> 實例或受信任來源白名單。
           </RLine>
         </div>
         <RLine head="備註：">AI 依上下文未見實際外部呼叫點，因此誠實標為「待確認」；不誇大把握度。</RLine>
@@ -1226,7 +1226,7 @@ const EvidenceDev: Page = () => (
     source={{
       build: 'develop_20261218.4',
       date: '2026-12-18',
-      commit: '8af2f71e（為示範刻意埋入，已還原）',
+      commit: '8af2f71e（驗證案例，已還原）',
       url: buildUrl(239199),
     }}
   />
@@ -1237,7 +1237,7 @@ const EvidenceTest: Page = () => (
     n={2}
     phase="測試"
     stage="review"
-    title="同一個洞推上 release：測試直接擋下 STAGE，AI 診斷根因"
+    title="同一風險進入 release：測試閘道阻擋 STAGE，AI 診斷根因"
     quote={
       <>
         <div style={{ fontSize: 33, fontWeight: 800 }}>
@@ -1248,7 +1248,7 @@ const EvidenceTest: Page = () => (
         <RLine>❌ API 整合與錯誤處理測試：通過 3／失敗 1</RLine>
         <RLine head={<><Badge n="②" />develop 審查問題的追蹤</>} />
         <RLine>
-          [仍未解決]（嚴重）外部請求也會收到登入權杖 — <RCode>axiosIns.ts:103</RCode>
+          [仍未解決]（嚴重）外部請求也會收到登入 Token — <RCode>axiosIns.ts:103</RCode>
         </RLine>
         <RLine head={<><Badge n="③" />已由測試證實的失敗（事實）</>} />
         <RLine>
@@ -1304,7 +1304,7 @@ const EvidenceDeploy: Page = () => (
             總計 101｜通過 101｜失敗 0（API 整合測試 4／4 通過）
           </RLine>
           <RLine head={<><Badge n="③" />develop 審查問題追蹤：</>}>
-            <span style={{ color: '#7ee2a8', fontWeight: 800 }}>[已修正]</span>（嚴重）外部請求也會收到登入權杖 —{' '}
+            <span style={{ color: '#7ee2a8', fontWeight: 800 }}>[已修正]</span>（嚴重）外部請求也會收到登入 Token —{' '}
             <RCode>axiosIns.ts:103</RCode>
           </RLine>
         </div>
@@ -1655,28 +1655,28 @@ AI 連不上的時候，也不會卡住部署，但報告會清楚寫「審查�
 最後一點：我已經預留了一個設定，可以讓「AI 確認的嚴重問題」也擋部署。
 但現在還沒有足夠的資料證明 AI 夠準，所以先不打開。
 之後量過誤判的比例，再來決定。`,
-  // 10 Demo 怎麼做
+  // 10 驗證案例設計
   `【換頁】
-前面講的都是設計。接下來我拿真實跑完 Azure Pipeline 的紀錄，帶大家看一遍同一個漏洞怎麼走完三段。
+前面講的都是設計。接下來我用真實跑完 Azure Pipeline 的紀錄，帶大家看同一個資安風險怎麼走完三個階段。
 
 【指左邊程式碼】
-我在共用的 API 攔截器 axiosIns.ts 裡，故意動了兩行。
-原本的程式會檢查：只有呼叫站內受保護的 API，才附加登入者的 Bearer 權杖。
-我把它改成紅色這一行：只要有權杖就一律附加，不檢查目標網址。
+我們在共用的 API 攔截器 axiosIns.ts 建立一個驗證案例。
+原本的程式會檢查：只有呼叫站內受保護的 API，才帶入登入者的 Bearer Token。
+這個驗證案例把網址檢查拿掉，改成紅色這一行：只要已登入，不論打哪個網址都一律帶入 Token。
 
-【指「錯在哪」】
-這樣一改，只要有地方呼叫 /noauth 開頭的公開接口，或是外部第三方服務，登入者的權杖就會跟著送出去。
+【指「風險說明」】
+這樣一改，只要有地方呼叫 /noauth 開頭的公開接口，或是外部第三方服務，登入者的 Token 就會跟著送出去。
 但這段程式的語法、型別完全合法，ESLint 和 secretlint 都不會報錯。
 
 【指右邊流程，從 1 講到 5】
 1，本機 commit 和 develop 的自動檢查全部通過。
 2，進到 develop 的 AI 審查，AI 馬上抓到這個問題，標成「待確認」，只提醒不擋部署。
-3，接著我刻意不修，直接把同一個版本合併推上 release。結果 release 的 API 整合測試直接失敗、擋下 STAGE 部署，同時 AI 推測出精準的根因。
-4，最後我照報告把檢查補回來、登記在確認紀錄裡。
+3，接著先不修正，直接把同一個版本合併推上 release。結果 release 的 API 整合測試直接失敗、擋下 STAGE 部署，同時 AI 推測出精準的根因。
+4，最後依報告把檢查補回來、登記在確認紀錄裡。
 5，再推一次 release，測試全過、部署完成。
 
 【指下面黑色那條】
-同一個洞，靜態檢查放行，develop 由 AI 先提醒，release 由確定性測試直接擋下、並由 AI 幫忙找原因。我們直接看這幾份真實報告。`,
+同一項風險，靜態檢查放行，develop 由 AI 先預警，release 由確定性測試直接阻擋、並由 AI 協助診斷原因。我們直接看這幾份真實報告。`,
   // 11 實際運行紀錄：開發
   `【換頁】
 第一份紀錄，是推上 develop 的報告，建置編號 develop_20261218.4。
@@ -1686,7 +1686,7 @@ AI 連不上的時候，也不會卡住部署，但報告會清楚寫「審查�
 
 【指右邊第一點】
 第一，標明把握度。
-AI 精準指出是 axiosIns.ts 第 103 行，說明「外部請求也會收到登入權杖」，也給了具體的修正方式。
+AI 精準指出是 axiosIns.ts 第 103 行，說明「外部請求也會收到登入 Token」，也給了具體的修正方式。
 而且它很誠實：因為這次送審的上下文沒看到實際呼叫外部網址的地方，所以標成「待確認」，不會亂誇大。
 
 【指右邊第二點】
@@ -1698,7 +1698,7 @@ AI 精準指出是 axiosIns.ts 第 103 行，說明「外部請求也會收到�
 只要工程師還沒修正或登記確認，推上 release 的時候系統還會再列出來。我們看下一頁。`,
   // 12 實際運行紀錄：測試
   `【換頁】
-第二份紀錄，就是我把同一個帶洞的版本合併推上 release，建置編號 release_20261218.2。
+第二份紀錄，是把同一個版本合併推上 release，建置編號 release_20261218.2。
 
 【指框 ①】
 第一，由測試擋下部署。
@@ -1711,7 +1711,7 @@ AI 精準指出是 axiosIns.ts 第 103 行，說明「外部請求也會收到�
 
 【指框 ③】
 第三，事實與推測分開。
-「已由測試證實的失敗」列出事實：測試預期不該送權杖，實際卻收到 Bearer，而且連錯誤訊息裡的 token 都被自動遮罩成 REDACTED。
+「已由測試證實的失敗」列出事實：測試預期不該送 Token，實際卻收到 Bearer，而且連錯誤訊息裡的 Token 都被自動遮罩成 REDACTED。
 下面「AI 推測的可能根本原因」，AI 結合 diff 跟錯誤訊息，直接點出是 axiosIns.ts 移除了受保護路徑與非外部網址檢查，並給出修正方向。
 工程師打開這份報告，十秒就知道要改哪一行。`,
   // 13 實際運行紀錄：部署

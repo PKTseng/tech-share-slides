@@ -153,7 +153,8 @@ const CodeBox = ({ label, children, size = 22 }: { label: string; children: Reac
       fontFamily: mono,
       fontSize: size,
       lineHeight: 1.6,
-      whiteSpace: 'pre',
+      whiteSpace: 'pre-wrap',
+      boxSizing: 'border-box',
     }}
   >
     <div style={{ fontFamily: 'var(--osd-font-body)', fontSize: 20, color: '#9a9a9a', marginBottom: 6 }}>{label}</div>
@@ -253,12 +254,12 @@ const DecideRow = ({ when, result, tone }: { when: string; result: string; tone:
   <div
     style={{
       display: 'grid',
-      gridTemplateColumns: '1fr 520px',
+      gridTemplateColumns: '230px 1fr',
       gap: 24,
       alignItems: 'baseline',
       fontSize: 27,
       lineHeight: 1.45,
-      paddingBottom: 16,
+      paddingBottom: 12,
       borderBottom: `2px solid ${panel}`,
     }}
   >
@@ -314,20 +315,19 @@ const Cover: Page = () => (
         position: 'absolute',
         left: 1240,
         right: PAD,
-        top: 300,
+        top: 320,
         borderLeft: '4px solid var(--osd-accent)',
         paddingLeft: 44,
         display: 'flex',
         flexDirection: 'column',
-        gap: 34,
+        gap: 38,
       }}
     >
       <div style={{ fontSize: 24, fontWeight: 800, color: muted, letterSpacing: '0.08em' }}>今天會講</div>
-      <Agenda n="01">為什麼需要 AI 審查</Agenda>
-      <Agenda n="02">五層防線：AI 審查放在哪</Agenda>
-      <Agenda n="03">照流程走一遍：本機開發 → AI 審查 → 部署</Agenda>
-      <Agenda n="04">實際運行紀錄</Agenda>
-      <Agenda n="05">總結</Agenda>
+      <Agenda n="01">從演講得到的啟發與五層防線</Agenda>
+      <Agenda n="02">照流程走一遍：本機開發 → AI 審查 → 部署</Agenda>
+      <Agenda n="03">Token 案例與測試紀錄</Agenda>
+      <Agenda n="04">總結</Agenda>
     </div>
     <div style={{ position: 'absolute', left: PAD + 40, bottom: 110, fontSize: 30, color: muted }}>
       曾伯凱 Ken Tseng · 2026.12
@@ -335,98 +335,20 @@ const Cover: Page = () => (
   </div>
 );
 
-// ── 02 緣起 ─────────────────────────────────────────────
-
-// 時間軸上的一個節點：上面是時間，軸上是圓點，下面是事件
-const Milestone = ({
-  when,
-  title,
-  highlight = false,
-  children,
-}: {
-  when: string;
-  title: string;
-  highlight?: boolean;
-  children: ReactNode;
-}) => {
-  const color = highlight ? 'var(--osd-accent)' : muted;
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column' }}>
-      <div style={{ height: 50, fontSize: 28, fontWeight: 800, color }}>{when}</div>
-      <div
-        style={{
-          width: 32,
-          height: 32,
-          borderRadius: '50%',
-          background: highlight ? 'var(--osd-accent)' : '#fff',
-          border: `5px solid ${highlight ? 'var(--osd-accent)' : faint}`,
-          boxSizing: 'border-box',
-          position: 'relative',
-          zIndex: 1,
-        }}
-      />
-      <div style={{ marginTop: 26, fontSize: 32, fontWeight: 800, lineHeight: 1.3 }}>{title}</div>
-      <div style={{ marginTop: 12, fontSize: 24, lineHeight: 1.6, color: '#333' }}>{children}</div>
-    </div>
-  );
-};
-
-// 橫向時間軸：一條帶箭頭的軸線，四個節點平均分布
-const Timeline = ({ top, children }: { top: number; children: ReactNode }) => (
-  <div style={{ position: 'absolute', left: PAD, right: PAD, top }}>
-    <div style={{ position: 'absolute', left: 14, right: 0, top: 64, height: 4, background: faint }} />
-    <div
-      style={{
-        position: 'absolute',
-        right: -4,
-        top: 56,
-        width: 0,
-        height: 0,
-        borderTop: '10px solid transparent',
-        borderBottom: '10px solid transparent',
-        borderLeft: `16px solid ${faint}`,
-      }}
-    />
-    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: 28 }}>{children}</div>
-  </div>
-);
-
-const Origin: Page = () => (
-  <div style={fill}>
-    <Header eyebrow="緣起" title="AI 從「幫忙寫程式」，延伸到「幫忙把關」" />
-    <Timeline top={290}>
-      <Milestone when="2025 年" title="架構調整與效能優化">
-        技術重心放在前端架構調整，以及頁面效能優化。
-      </Milestone>
-      <Milestone when="2025 年底" title="資安成為優先事項">
-        IDTT 員工大會上，Peter 一再強調公司的資安。
-      </Milestone>
-      <Milestone when="2026 上半年" title="開發階段資安防護">
-        四個前端專案導入提交前的機密掃描、ESLint 資安規則和 AI 資安 skill。
-      </Milestone>
-      <Milestone when="2026 下半年" title="AI 進入 CI/CD" highlight>
-        把 AOAI 接進 Azure Pipeline，完成 IIPS 的 AI Code Review Agent。
-      </Milestone>
-    </Timeline>
-    <Banner top={700}>
-      <b>下半年要解決的問題：</b>AI 寫程式越來越快，人看不完。能不能讓 AI 在 Pipeline 裡幫忙審查，而且<Hi>審查本身也值得信任？</Hi>
-    </Banner>
-    <Footer />
-  </div>
-);
-
-// ── 03 學習來源：這場演講 ─────────────────────────────────
+// ── 02 設計靈感：借用演講的核心觀念 ─────────────────────────
 
 const Talk: Page = () => (
   <div style={fill}>
     <Header
-      eyebrow="學習來源 · AI Engineer Code Summit 2026 · All Code Is Slop (Except Mine)"
-      title="AI 寫得比人看得快，要怎麼信任它？"
+      eyebrow="設計靈感 · 借用自 AI Engineer Code Summit 2026 · All Code Is Slop (Except Mine)"
+      title="導入 AI 審查前，先從這場演講借一個核心觀念"
     />
     <div style={{ position: 'absolute', left: PAD, right: PAD, top: 270, display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--osd-accent)', letterSpacing: '0.06em' }}>這場演講在說什麼</div>
+      <div style={{ fontSize: 24, fontWeight: 800, color: 'var(--osd-accent)', letterSpacing: '0.06em' }}>
+        我借來用在 IIPS 的觀念
+      </div>
       <div style={{ fontSize: 30, lineHeight: 1.5 }}>
-        AI 寫程式已經比人看得快。要信任它，<b>不能靠人多看幾眼，要靠專案環境自動把關。</b>
+        這場演講談大規模 AI 開發，我取用其中最關鍵的一點：<b>能寫成確定性檢查的先交給工具，AI 只補工具盲區。</b>
       </div>
     </div>
     <div
@@ -434,23 +356,20 @@ const Talk: Page = () => (
         position: 'absolute',
         left: PAD,
         right: PAD,
-        top: 400,
+        top: 410,
         display: 'grid',
-        gridTemplateColumns: 'repeat(4, 1fr)',
-        gap: 22,
+        gridTemplateColumns: 'repeat(3, 1fr)',
+        gap: 28,
       }}
     >
-      <Concept n="1" title="信任來自環境">
-        不是盲目相信 AI，而是投資它的工作環境，讓它預設就做對。
+      <Concept n="1" title="確定性檢查優先">
+        能用共用層、lint、程式測試明確判定的問題，全部交給工具守住紅線，不讓 AI 用猜的。
       </Concept>
-      <Concept n="2" title="程式碼是 AI 最大的輸入">
-        專案裡的權宜寫法，會被 AI 當成慣例一直複製。
+      <Concept n="2" title="AI 專門補盲區">
+        把 AI 放在靜態工具看不到的地方：跨檔案影響分析、語意風險偵測，以及測試失敗診斷。
       </Concept>
-      <Concept n="3" title="每糾正一次，就變成自動檢查">
-        用 lint 或架構把問題整類消滅，而不是在規則檔多寫一行。
-      </Concept>
-      <Concept n="4" title="先打基礎，再談自動化">
-        把壞流程自動化，只會更快產出爛程式。先從一條 lint 規則開始。
+      <Concept n="3" title="把人留給最終拍板">
+        一人開發也能靠「工具＋AI」當第二雙眼先過濾雜訊，風險處置與最終放行仍由工程師拍板。
       </Concept>
     </div>
     <div
@@ -458,23 +377,21 @@ const Talk: Page = () => (
         position: 'absolute',
         left: PAD,
         right: PAD,
-        top: 690,
+        top: 700,
         borderLeft: '6px solid var(--osd-accent)',
         paddingLeft: 32,
         fontSize: 27,
         lineHeight: 1.6,
       }}
     >
-      <b>講者 Lauren Tan：</b>待過 Netflix 和 Meta 的 React 團隊，React Compiler 核心成員，現在在 SpaceXSI 開發 Grok Bot。
-      <br />
-      她一個月上線 3,000 個 PR，團隊的 PR 被退回比例只有約 0.5%。
+      <b>實戰佐證：</b>講者 Lauren Tan（poteto）在 SpaceXSI 負責開發 Grokbot，團隊靠這套「把關分層」原則，在單月破萬個 PR 的高產量下，仍將回滾率穩定壓在約 0.5%。
     </div>
-    <Source>資料來源：YouTube @aiDotEngineer、ai.engineer/speakers/lauren-tan、演講逐字稿</Source>
+    <Source>資料來源：AI Engineer · All Code Is Slop (Except Mine) — Lauren Tan 演講逐字稿</Source>
     <Footer />
   </div>
 );
 
-// ── 04 倒三角驗證圖 ──────────────────────────────────────
+// ── 03 倒三角驗證圖 ──────────────────────────────────────
 
 // 倒三角各層顏色
 const L1 = '#1f5c4a';
@@ -606,7 +523,7 @@ const PyramidFigure = ({ children, sy = 1 }: { children: ReactNode; sy?: number 
   </>
 );
 
-// 第 4、5 頁共用：倒三角整組縮成 80% 讓出右欄寬度，再垂直拉長補回高度
+// 第 4 頁：倒三角整組縮成 80% 讓出右欄寬度，再垂直拉長補回高度
 const SY = 1.45;
 const CompactPyramid = ({ children }: { children: ReactNode }) => (
   <div style={{ position: 'absolute', inset: 0, transform: 'scale(0.8)', transformOrigin: `${PAD - 10}px 296px` }}>
@@ -616,10 +533,10 @@ const CompactPyramid = ({ children }: { children: ReactNode }) => (
 
 const Pyramid: Page = () => (
   <div style={fill}>
-    <Header eyebrow="演講的核心 · 五層防線" title="讓 AI 值得信任的五層防線：成本由低到高，優先投入上層" />
+    <Header eyebrow="借來的觀念落地 · 五層防線" title="用五層成本模型，切出「工具把關」與「AI 審查」的邊界" />
     <CompactPyramid>
       <Band y0={0} y1={100} fill={L1} label="程式碼本身" sub="API 設計、架構、重構" sy={SY} labelY={46} />
-      <Band y0={100} y1={195} fill={L2} label="靜態分析" sub="lint、型別、編譯器、測試、CI" sy={SY} labelY={142} />
+      <Band y0={100} y1={195} fill={L2} label="靜態分析" sub="lint、型別檢查、編譯器" sy={SY} labelY={142} />
       <Band y0={195} y1={280} fill={L3} label="驗證" sub="執行時驗證、形式驗證" sy={SY} labelY={233} />
       <Band y0={280} y1={355} fill={L4} label="文字規則" sub="AGENTS.md、skills" sy={SY} labelY={312} />
       <Band y0={355} y1={PH} fill={L5} label="人工審查" sy={SY} labelY={398} />
@@ -627,7 +544,7 @@ const Pyramid: Page = () => (
     <Col left={930} width={870} gap={20}>
       <div style={{ fontSize: 22, color: muted }}>
         <span style={{ display: 'inline-block', width: 18, height: 18, background: `linear-gradient(90deg, ${L1} 50%, ${L2} 50%)`, borderRadius: 4, marginRight: 10, verticalAlign: -2 }} />
-        上兩層是確定性的：寫錯一定會被擋
+        前三層由確定性工具守紅線；工具看不到的跨檔案風險，交給 AOAI 與工程師
       </div>
       <div
         style={{
@@ -639,16 +556,16 @@ const Pyramid: Page = () => (
           lineHeight: 1.5,
         }}
       >
-        <b>由上到下是成本排序，不是執行順序。</b>第 4 層規則其實最先用到。
+        <b>由上到下是成本排序，不是執行順序。</b>下列為 IIPS 的對應落點。
       </div>
-      <LayerRow n="1" name="程式碼本身" color={L1}>好的 API 和架構，讓 AI 寫不出錯的依賴。</LayerRow>
-      <LayerRow n="2" name="靜態分析" color={L2}>錯誤訊息直接告訴 AI 去修根本原因。</LayerRow>
-      <LayerRow n="3" name="驗證" color={L3}>實際跑起來檢查，確認 AI 真的理解需求。</LayerRow>
+      <LayerRow n="1" name="程式碼本身" color={L1}>統一控管登入 Token 與錯誤過濾，上傳與匯出共用安全檢查。</LayerRow>
+      <LayerRow n="2" name="靜態分析" color={L2}>跨專案資安規則擋下高風險網頁寫法；架構跨頁引用即時警告。</LayerRow>
+      <LayerRow n="3" name="驗證" color={L3}>打包後先啟動網站實測安全標頭、防竄改通行碼與機密檔封鎖。</LayerRow>
       <LayerRow n="4" name="文字規則" color={L4}>
-        只放需要判斷的事，因為沒有強制力。
+        說明需要依業務情境判斷的設計取捨與資安原則。
       </LayerRow>
       <LayerRow n="5" name="人工審查" color={L5}>
-        最花成本，放在最後一關。
+        成本最高；搭配 AOAI 輔助跨檔案風險與診斷，最終由工程師拍板。
       </LayerRow>
       <div
         style={{
@@ -666,7 +583,7 @@ const Pyramid: Page = () => (
           每次糾正 AI 時，想想怎麼把它變成一條<Hi>確定性的檢查</Hi>，而不是在 rules 或 AGENTS.md 多加一行。
         </div>
         <div style={{ fontSize: 18, color: '#a8a8a8' }}>
-          — Lauren Tan〈All Code Is Slop (Except Mine)〉，AI Engineer Code Summit 2026
+          — 意譯自 Lauren Tan〈All Code Is Slop (Except Mine)〉，AI Engineer Code Summit 2026
         </div>
       </div>
     </Col>
@@ -674,7 +591,7 @@ const Pyramid: Page = () => (
   </div>
 );
 
-// ── 05 套用到 IIPS：AI Code Review Agent 在第 5 層 ─────────
+// ── 04 IIPS 的實際流程 ─────────
 
 // 執行順序的一步：底色＝所屬層的顏色，對照左邊倒三角
 const StepRow = ({
@@ -721,41 +638,47 @@ const StepRow = ({
 
 const Mvp: Page = () => (
   <div style={fill}>
-    <Header eyebrow="導入策略 · IIPS 前端" title="實際執行順序：五層防線出現在開發流程的哪裡" />
+    <Header eyebrow="導入策略 · IIPS 前端" title="從既有的前端資安檢查，延伸到 AI Code Review" />
     <FlowTracker note="總覽：接下來照這三段往下講" />
-    <CompactPyramid>
-      <Band y0={0} y1={100} fill={L1} label="程式碼本身" sub="共用資安函式" sy={SY} labelY={46} />
-      <Band y0={100} y1={195} fill={L2} label="靜態分析" sub="secretlint、ESLint、資安測試" sy={SY} labelY={142} />
-      <Band y0={195} y1={280} fill={L3} label="驗證" sub="映像檔安全標頭檢查" sy={SY} labelY={233} />
-      <Band y0={280} y1={355} fill={L4} label="文字規則" sub="OWASP ASVS 資安規則" sy={SY} labelY={312} />
-      <Band y0={355} y1={PH} fill={L5} label="人工審查" sub="＋AI Code Review" sy={SY} labelY={398} subOutside />
-    </CompactPyramid>
+    <Col width={730} gap={24}>
+      <div style={{ fontSize: 24, fontWeight: 800, color: muted }}>我的設計考量</div>
+      {[
+        ['原本就有的資安檢查', '把 Token 邊界、檔案上傳與錯誤過濾收斂進共用層，commit 前自動攔截機密與高風險寫法。'],
+        ['演講給我的啟發', '把反覆確認的事交給工具，讓工程師有時間判斷修改的影響。'],
+        ['我在 IIPS 加入的做法', '讓 AOAI 比對異動和相關程式碼，協助找風險、分析測試失敗原因；自動檢查守紅線，最終由工程師確認放行。'],
+      ].map(([heading, body]) => (
+        <div key={heading} style={{ borderLeft: '6px solid var(--osd-accent)', background: pinkSoft, padding: '22px 28px' }}>
+          <div style={{ fontSize: 30, fontWeight: 800, marginBottom: 8 }}>{heading}</div>
+          <div style={{ fontSize: 26, lineHeight: 1.5 }}>{body}</div>
+        </div>
+      ))}
+    </Col>
     <Col left={930} width={870} gap={12}>
-      <div style={{ fontSize: 22, color: muted }}>由上到下是<b>實際發生的順序</b>；底色對照左邊倒三角的層</div>
-      <StepRow n="1" when="寫程式時" layers={[{ label: '第 4 層', color: L4 }, { label: '第 1 層', color: L1 }]} example="frontend-security.instructions.md">
-        AI 先讀資安規則，改用共用資安函式。
+      <div style={{ fontSize: 24, fontWeight: 800, color: muted }}>IIPS 前端實際流程 · develop／release</div>
+      <StepRow n="1" when="本機開發" layers={[{ label: '開發指引', color: L4 }]}>
+        依資安指引開發，敏感邏輯統一走共用安全層。
       </StepRow>
-      <StepRow n="2" when="本機 commit" layers={[{ label: '第 2 層', color: L2 }]} example="vue/no-v-html">
-        secretlint 擋金鑰，ESLint 擋危險寫法。
+      <StepRow n="2" when="本機 commit" layers={[{ label: '提交前檢查', color: L2 }]}>
+        依暫存檔案類型執行 secretlint 和 ESLint。
       </StepRow>
-      <StepRow n="3" when="Pipeline 建置" layers={[{ label: '第 2 層', color: L2 }]}>
-        lint、type-check、資安測試。
+      <StepRow n="3" when="推送後檢查" layers={[{ label: '自動檢查', color: L2 }]}>
+        Sonatype 掃描後跑 lint、型別、機密與資安檢查。release 加跑程式測試。
       </StepRow>
-      <StepRow n="4" when="部署前" layers={[{ label: '第 3 層', color: L3 }]} example="CSP、HSTS 標頭">
-        啟動映像檔，檢查安全標頭有沒有送出。
+      <StepRow n="4" when="審查與診斷" layers={[{ label: 'AI 輔助', color: L5 }]}>
+        develop 用 AI 審查異動。release 對照開發紀錄，測試失敗時由 AI 協助診斷。
       </StepRow>
-      <StepRow n="5" when="Pipeline 審查" layers={[{ label: '第 5 層 AI', color: L5 }]} example="pipelines/ai-review.yml">
-        <b>AOAI 讀同一份規則</b>審查這次修改。
+      <StepRow n="5" when="建置與推送" layers={[{ label: '部署前驗證', color: L3 }]}>
+        僅 develop 在推送映像檔前啟動容器，驗證安全標頭。
       </StepRow>
-      <StepRow n="6" when="最後" layers={[{ label: '第 5 層', color: L5 }]}>
-        人看報告做決定。
+      <StepRow n="6" when="部署後驗證" layers={[{ label: '結果摘要', color: L3 }]}>
+        檢查首頁和主程式，彙整結果供工程師確認。
       </StepRow>
     </Col>
     <Footer />
   </div>
 );
 
-// 階段卡片（第 6、8 頁共用）
+// 階段卡片（第 5 頁使用）
 
 const PhaseCard = ({
   n,
@@ -794,34 +717,34 @@ const PhaseArrow = () => (
   <div style={{ alignSelf: 'center', fontSize: 44, color: faint, fontWeight: 900 }}>→</div>
 );
 
-// ── 06 ① 本機開發 ───────────────────────────────────────
+// ── 05 ① 本機開發 ───────────────────────────────────────
 
 const Local: Page = () => (
   <div style={fill}>
     <Header eyebrow="① 本機開發" title="寫程式和 commit 時，先在自己的電腦上擋一次" />
     <FlowTracker active="local" />
     <div style={{ position: 'absolute', left: PAD, right: PAD, top: 280, display: 'flex', gap: 20 }}>
-      <PhaseCard n="1" name="AI 寫程式" trigger="AI 開始寫之前，先讀資安規則">
+      <PhaseCard n="1" name="AI 寫程式" trigger="提供前端開發時的資安指引">
         <Bullet size={27}>
           規則檔：<Nb>frontend-security.instructions.md</Nb>
         </Bullet>
         <Bullet size={27}>
-          依據 <b>OWASP ASVS 5.0</b>（L1＋L2），每條標條號
+          依據 <b>OWASP ASVS 5.0</b>（L1＋L2），附規範出處
         </Bullet>
         <Bullet size={27}>
           分類對照 <b>OWASP Top 10:2025</b>
         </Bullet>
         <Bullet size={27}>
-          開網址、上傳、匯出改用共用資安函式
+          規範 Token 控管、檔案上傳、公式注入與錯誤過濾
         </Bullet>
       </PhaseCard>
       <PhaseArrow />
       <PhaseCard n="2" name="git commit" trigger="commit 時自動檢查（husky＋lint-staged）" highlight>
-        <Bullet size={27}>secretlint 擋金鑰、密碼、JWT</Bullet>
+        <Bullet size={27}>secretlint 掃描疑似金鑰、密碼與 JWT</Bullet>
         <Bullet size={27}>
-          ESLint 擋 <Nb>v-html</Nb>、eval、<Nb>javascript:</Nb> 網址
+          <Nb>@fet/frontend-security</Nb> 擋 XSS 與 <Nb>localStorage</Nb>；分層先警告
         </Bullet>
-        <Bullet size={27}>有違規，commit 就失敗</Bullet>
+        <Bullet size={27}>檢查回報 error 直接擋下 commit</Bullet>
       </PhaseCard>
     </div>
     <div
@@ -845,13 +768,13 @@ const Local: Page = () => (
       ))}
     </div>
     <Banner top={850}>
-      檢查都過了，才 push 到 develop 或 release，<Hi>進入 Pipeline 的 AI 審查</Hi>。
+      push 到 develop 或 release 後，<Hi>Pipeline 會強制重跑全套檢查</Hi>，防止本機繞過。
     </Banner>
     <Footer />
   </div>
 );
 
-// ── 07 ② AI 審查：AI 怎麼被呼叫 ───────────────────────────
+// ── 06 ② AI 審查：AI 怎麼被呼叫 ───────────────────────────
 
 // 流程圖的一步
 const FlowStep = ({ n, title, sub, last = false }: { n: string; title: string; sub: string; last?: boolean }) => (
@@ -876,144 +799,133 @@ const FlowArrow = () => <div style={{ alignSelf: 'center', fontSize: 30, color: 
 
 const AiCall: Page = () => (
   <div style={fill}>
-    <Header eyebrow="② Pipeline：AI 審查 · AI 怎麼被呼叫" title="AOAI 只能從公司的 K8S 裡面連，所以先打包、再送進去呼叫" />
+    <Header eyebrow="② Pipeline：AI 審查 · AI 怎麼被呼叫" title="建置機器準備審查資料，K8S 裡的 Pod 負責呼叫 AOAI" />
     <FlowTracker active="review" note="develop、release 都會跑" />
     <div style={{ position: 'absolute', left: PAD, right: PAD, top: 262, display: 'flex', gap: 14 }}>
-      <FlowStep n="1" title="整理要審查的程式" sub="在建置機器上先跑檢查，收集這次的修改，遮掉機密" />
+      <FlowStep n="1" title="整理要審查的程式" sub="先跑檢查，收集修改內容，依規則遮罩" />
       <FlowArrow />
       <FlowStep n="2" title="打包，放進公司倉庫" sub="打包成映像檔，放到 Harbor（公司放程式包的倉庫）" />
       <FlowArrow />
-      <FlowStep n="3" title="在 K8S 裡呼叫 AI" sub="在 K8S 開一個用完就刪的小程式（Pod），由它呼叫 AOAI" />
+      <FlowStep n="3" title="在 K8S 裡呼叫 AI" sub="啟動臨時 Pod 執行審查，需要時呼叫 AOAI" />
       <FlowArrow />
-      <FlowStep n="4" title="拿回報告" sub="報告拿回 Pipeline，小程式隨即刪掉" last />
+      <FlowStep n="4" title="拿回報告" sub="取回報告，結束時清理 Pod 與 Secret" last />
     </div>
     <Col top={440} width={820} gap={12}>
       <div style={{ fontSize: 28, fontWeight: 800 }}>送給 AI 的內容</div>
-      <Bullet size={26}>只送這次的修改</Bullet>
-      <Bullet size={26}>加上「引用了誰、被誰引用」的檔案，各一層</Bullet>
-      <Bullet size={26}>控制檔案數和字數上限，沒送的寫進報告</Bullet>
-      <Bullet size={26}>送出前遮掉金鑰、Token、IP、Email</Bullet>
+      <Bullet size={26}>develop 以本次 diff 為主</Bullet>
+      <Bullet size={26}>AST 解析 1-hop 正反向依賴，依架構層風險排序</Bullet>
+      <Bullet size={26}>控管檔案數與 Token 預算，省略範圍明列給 AI</Bullet>
+      <Bullet size={26}>送出前脫敏：遮罩金鑰、Token、IP 與 Email</Bullet>
       <CodeBox label="例：送出前的遮罩" size={20}>
-        <Bad>{"- Authorization: 'Bearer eyJhbGciOi...'"}</Bad>
-        <Good>{"+ Authorization: 'Bearer [REDACTED:JWT]'"}</Good>
+        <Bad>{"- Authorization: Bearer example-token-1234567890"}</Bad>
+        <Good>{"+ Authorization: [REDACTED:SECRET] [REDACTED:TOKEN]"}</Good>
       </CodeBox>
     </Col>
     <Col left={1000} top={440} width={800} gap={12}>
       <div style={{ fontSize: 28, fontWeight: 800 }}>安全上的設計</div>
       <Bullet size={26}>
-        <b>金鑰不留在機器上</b>：不寫成檔案
+        <b>AOAI 金鑰</b>：stdin 建 K8S Secret 不落地，結束即刪
       </Bullet>
       <Bullet size={26}>
-        <b>只放必要內容</b>：程式包不含其他原始碼
+        <b>最小權限映像檔</b>：僅含腳本與脫敏資料，不含完整原始碼
       </Bullet>
       <Bullet size={26}>
-        <b>不會拿錯版本</b>：用唯一編號指定程式包
+        <b>供應鏈鎖定</b>：Harbor 簽章並以 immutable digest 執行
       </Bullet>
       <Bullet size={26}>
-        <b>AI 的回答先過濾</b>：不會被當成指令執行
+        <b>雙層注入防護</b>：Prompt 隔離資料，日誌白名單過濾指令
       </Bullet>
       <Bullet size={26}>
-        <b>用完就刪</b>：最多跑 10 分鐘，連同金鑰一起刪
+        <b>執行隔離</b>：non-root Pod 限時 10 分鐘，結束自動清理
       </Bullet>
     </Col>
     <Footer />
   </div>
 );
 
-// ── 08 ② AI 審查：develop 與 release 各做什麼 ──────────────
+// ── 07 ③ 開發與測試環境的分工 ───────────────────────────────
 
+const BranchCard = ({
+  branch,
+  trigger,
+  highlight = false,
+  children,
+}: {
+  branch: string;
+  trigger: string;
+  highlight?: boolean;
+  children: ReactNode;
+}) => (
+  <div
+    style={{
+      flex: 1,
+      background: highlight ? pinkSoft : panel,
+      borderRadius: 'var(--osd-radius)',
+      padding: '20px 26px',
+      display: 'flex',
+      flexDirection: 'column',
+      gap: 10,
+    }}
+  >
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 14 }}>
+      <span style={{ fontSize: 30, fontWeight: 900 }}>{branch}</span>
+      <span style={{ fontSize: 22, fontWeight: 700, color: muted }}>{trigger}</span>
+    </div>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>{children}</div>
+  </div>
+);
+
+// 審查把握度的一列
 const StatusRow = ({ label, tone, children }: { label: string; tone: string; children: ReactNode }) => (
-  <div style={{ display: 'grid', gridTemplateColumns: '150px 1fr', gap: 18, alignItems: 'baseline', fontSize: 27, lineHeight: 1.5 }}>
+  <div style={{ display: 'grid', gridTemplateColumns: '110px 1fr', gap: 16, alignItems: 'baseline', fontSize: 25, lineHeight: 1.5 }}>
     <span style={{ fontWeight: 900, color: tone }}>{label}</span>
     <span>{children}</span>
   </div>
 );
 
-const AiWork: Page = () => (
+const ReviewAndDeploy: Page = () => (
   <div style={fill}>
-    <Header eyebrow="② Pipeline：AI 審查 · develop 與 release" title="同一個 Agent：develop 找問題，release 找測試失敗的原因" />
-    <FlowTracker active="review" />
-    <div style={{ position: 'absolute', left: PAD, right: PAD, top: 270, display: 'flex', gap: 24 }}>
-      <PhaseCard n="A" name="推上 develop" trigger="平常開發：AI 審查這次的修改">
-        <Bullet size={26}>看資安漏洞、會讓功能壞掉的修改、違反分層架構</Bullet>
-        <div style={{ background: '#fff', borderRadius: 12, padding: '12px 18px', display: 'flex', flexDirection: 'column', gap: 4 }}>
-          <StatusRow label="已確認" tone={red}>有程式碼證據</StatusRow>
-          <StatusRow label="待確認" tone={amber}>要人補充或驗證</StatusRow>
-          <StatusRow label="建議" tone={muted}>不影響功能</StatusRow>
+    <Header eyebrow="③ Pipeline：開發與測試環境的分工" title="開發環境先找風險，測試環境沒過就擋部署" />
+    <FlowTracker active="deploy" />
+    <div style={{ position: 'absolute', left: PAD, right: PAD, top: 262, display: 'flex', gap: 24 }}>
+      <BranchCard branch="開發環境" trigger="develop · 寫完直接 push">
+        <Bullet size={26}>AI 跨檔案檢查：資安資料流、功能與共用元件影響</Bullet>
+        <Bullet size={26}>每條發現都附程式碼的根據</Bullet>
+        <div style={{ background: '#fff', borderRadius: 12, padding: '10px 18px', margin: '2px 0' }}>
+          <StatusRow label="已確認" tone={red}>有直接根據</StatusRow>
+          <StatusRow label="待確認" tone={amber}>缺上下文或需實測</StatusRow>
+          <StatusRow label="建議" tone={muted}>沒有功能錯誤的防禦缺口</StatusRow>
         </div>
         <Bullet size={26}>只提醒，不擋部署</Bullet>
-        <Bullet size={26}>
-          確定是誤判，登記在 <Nb>triage-decisions.json</Nb>
-        </Bullet>
-      </PhaseCard>
-      <PhaseCard n="B" name="推上 release" trigger="要上 STAGE：先跑測試，失敗時 AI 找原因" highlight>
-        <Bullet size={26}>用假資料跑 4 組程式測試，不連 STAGE 網站</Bullet>
-        <Bullet size={26}>任一組失敗就擋 STAGE 部署</Bullet>
-        <Bullet size={26}>失敗時 AOAI 推測原因，「事實」和「推測」分開寫</Bullet>
-        <Bullet size={26}>追蹤 develop 的問題有沒有人處理</Bullet>
-      </PhaseCard>
+      </BranchCard>
+      <BranchCard branch="測試環境" trigger="release" highlight>
+        <Bullet size={26}>建置機先用模擬資料跑測試：登入、權限不足、後端出錯</Bullet>
+        <Bullet size={26}>有一個失敗就直接擋部署</Bullet>
+        <Bullet size={26}>測試失敗時 AOAI 診斷原因，拆分「測試狀況」與「AI 推測」</Bullet>
+        <Bullet size={26}>讓工程師更快找到原因</Bullet>
+      </BranchCard>
     </div>
-    <Banner top={830}>
-      <Hi>AI 負責找問題、找原因</Hi>；擋不擋部署，交給下一段的確定性規則。
-    </Banner>
+    <div style={{ position: 'absolute', left: PAD, right: PAD, top: 680, display: 'flex', gap: 24 }}>
+      <div style={{ flex: 1, padding: '0 26px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ fontSize: 24, fontWeight: 800, color: muted, letterSpacing: '0.06em' }}>判定規則</div>
+        <DecideRow when="自動檢查沒過" result="直接擋部署" tone={red} />
+        <DecideRow when="AI 發現的問題" result="只提醒，不卡部署" tone={amber} />
+        <DecideRow when="還沒確認的項目" result="只提醒，不卡部署" tone={amber} />
+      </div>
+      <div style={{ flex: 1, padding: '0 26px', display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div style={{ fontSize: 24, fontWeight: 800, color: muted, letterSpacing: '0.06em' }}>部署後</div>
+        <Bullet size={27}>自動檢查首頁與主程式能否正常載入</Bullet>
+        <Bullet size={27}>整理成報告</Bullet>
+      </div>
+    </div>
     <Footer />
   </div>
 );
 
-// ── 09 ③ 部署：品質閘道與部署後檢查 ───────────────────────────────────
-
-const Deploy: Page = () => (
-  <div style={fill}>
-    <Header eyebrow="③ Pipeline：部署 · 品質閘道與部署後檢查" title="擋不擋部署，由確定性的規則決定，不是 AI" />
-    <FlowTracker active="deploy" />
-    <div style={{ position: 'absolute', left: PAD, right: PAD, top: 280, display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <DecideRow when="lint、型別、secretlint、資安測試沒過" result="擋下（develop、release 都擋）" tone={red} />
-      <DecideRow when="release 程式測試沒過" result="擋下 STAGE 部署" tone={red} />
-      <DecideRow when="AI 審查發現問題" result="只提醒，請人確認" tone={amber} />
-      <DecideRow when="develop 的問題到 release 還沒確認" result="提出警告" tone={amber} />
-      <DecideRow when="AOAI 連不上，沒審查完" result="標「審查未完成」，不算通過" tone={muted} />
-    </div>
-    <Col top={700} width={1680} gap={14}>
-      <Point lead="部署後" size={28}>
-        確認網站首頁和主程式都能載入，把 AI 審查結論和部署結果寫成一份報告。STAGE 網站異常時判定失敗。
-      </Point>
-      <Point lead="之後可以調整" size={28}>
-        已預留「AI 確認的嚴重問題也擋」的設定（<Nb>block-confirmed-critical</Nb>），等量過誤報率再決定。
-      </Point>
-    </Col>
-    <Source>設定：pipelines/ai-review.yml 的 REVIEW_BLOCK_POLICY；判斷邏輯：scripts/ai-review/quality-gate.mjs</Source>
-    <Footer />
-  </div>
-);
-
-// ── 10–12 實際運行紀錄（證據頁）──────────────────────────
+// ── 08–11 Token 驗證案例（證據頁）──────────────────────────
 
 // 截圖的出處：主管可以照建置編號回 Azure DevOps 查
-type Evidence = { build: string; date: string; commit: string; url: string };
-
-// 原始報告的連結：簡報時點了直接開 Azure DevOps 那次的執行結果
-const buildUrl = (id: number) => `https://dev.azure.com/FET-IDTT/prod-iips/_build/results?buildId=${id}`;
-
-const ReportLink = ({ href, size = 22 }: { href: string; size?: number }) => (
-  <a
-    href={href}
-    target="_blank"
-    rel="noopener noreferrer"
-    style={{
-      display: 'inline-block',
-      padding: '6px 18px',
-      borderRadius: 999,
-      background: 'var(--osd-accent)',
-      color: '#fff',
-      fontSize: size,
-      fontWeight: 800,
-      textDecoration: 'none',
-      whiteSpace: 'nowrap',
-    }}
-  >
-    在 Azure DevOps 開啟原始報告 ↗
-  </a>
-);
+type Evidence = { build: string; commit: string; id: number };
 
 // ── 驗證案例設計與觸發流程 ──
 
@@ -1045,42 +957,43 @@ const DemoStep = ({ n, what, result, tone }: { n: string; what: string; result: 
 
 const DemoSetup: Page = () => (
   <div style={fill}>
-    <Header eyebrow="實際運行紀錄 · 驗證案例設計" title="驗證案例：移除 Token 網址檢查，實測開發到部署的三階段把關" />
-    <FlowTracker active="review" note="實際運行紀錄" />
+    <Header eyebrow="IIPS 前端 · 驗證案例設計" title="驗證案例：移除 Token 網址檢查，比對修正前後的行為" />
+    <FlowTracker active="review" note="Token 驗證案例" />
     <div style={{ position: 'absolute', left: PAD, top: 262, width: 900, display: 'flex', flexDirection: 'column', gap: 18 }}>
-      <CodeBox label="驗證調整：src/api/axios/axiosIns.ts（第 103 行）" size={21}>
+      <CodeBox label="共用 API 攔截器（條件簡寫）" size={21}>
         <div style={{ color: '#8a8a8a' }}>// 原本：僅對站內受保護 API 帶入登入 Token</div>
-        <Good>{'- if (authStore.accessToken && isProtectedAuthRequest(url) && !isExternal(url)) {'}</Good>
-        <div style={{ color: '#8a8a8a', marginTop: 6 }}>// 驗證案例：移除目標網址檢查，只要已登入就一律帶入</div>
-        <Bad>{'+ if (authStore.accessToken) {   ← 未檢查目標網址即送出 Token'}</Bad>
+        <Good>{'- if (authStore.accessToken && isProtectedAuthRequest(url)'}</Good>
+        <Good>{'-     && !isAbsoluteExternalUrl(url)) {'}</Good>
+        <div style={{ color: '#8a8a8a', marginTop: 6 }}>// 驗證案例：拿掉網址條件，已登入就帶 Token</div>
+        <Bad>{'+ if (authStore.accessToken) {   ← 缺少網址檢查'}</Bad>
         <div>{"    config.headers.set('Authorization', `Bearer ${token}`)"}</div>
         <div>{'  }'}</div>
       </CodeBox>
       <div style={{ background: panel, borderRadius: 14, padding: '16px 28px', display: 'flex', flexDirection: 'column', gap: 6 }}>
         <div style={{ fontSize: 26, fontWeight: 800, color: red }}>風險說明</div>
+        <Bullet size={24}>語法、型別、ESLint、secretlint 全部通過，工具看不出來</Bullet>
         <Bullet size={24}>
-          呼叫 <Nb>/noauth/*</Nb> 或外部第三方網址時，也會自動帶上登入者的 Bearer Token
+          打公開的 <Nb>/noauth</Nb> 介面或外部服務時，Token 會外洩被冒用
         </Bullet>
-        <Bullet size={24}>第三方服務取得 Token 後，就能冒用目前登入者的權限存取資料</Bullet>
-        <Bullet size={24}>語法與型別完全合法，ESLint 與 secretlint 都不會報錯</Bullet>
+        <Bullet size={24}>驗證全程用假 Token 與模擬請求，不外送真實憑證</Bullet>
       </div>
     </div>
     <div style={{ position: 'absolute', left: 1080, right: PAD, top: 262, display: 'flex', flexDirection: 'column', gap: 20 }}>
-      <div style={{ fontSize: 24, fontWeight: 800, color: muted, letterSpacing: '0.06em' }}>實際走完三段流程</div>
-      <DemoStep n="1" what="本機 commit ＋ develop 自動檢查" tone={green} result="secretlint、ESLint、型別、資安測試全部放行" />
-      <DemoStep n="2" what="develop：AI 審查抓到，標「待確認」" tone={amber} result="develop_20261218.4 只提醒不擋部署（下一頁）" />
-      <DemoStep n="3" what="release：測試閘道直接擋下 STAGE" tone={red} result="API 整合測試失敗，AI 推測出具體根因（第 12 頁）" />
-      <DemoStep n="4" what="依報告修正並登記確認紀錄" tone={green} result="補回網址檢查，登記於 triage-decisions.json" />
-      <DemoStep n="5" what="重推 release，測試全過並驗證上線" tone={green} result="部署後自動驗首頁與主程式，產出同一份報告" />
+      <div style={{ fontSize: 24, fontWeight: 800, color: muted, letterSpacing: '0.06em' }}>從修改到驗證</div>
+      <DemoStep n="1" what="建立驗證案例" tone={amber} result="拿掉網址條件，只要已登入就帶 Token" />
+      <DemoStep n="2" what="推 develop，看 AI 預警" tone={amber} result="AI 提醒有外洩風險，先不修" />
+      <DemoStep n="3" what="直接上 release，測試擋下" tone={red} result="公開介面也帶了 Token，由 AI 診斷原因" />
+      <DemoStep n="4" what="修好並登記" tone={green} result="恢復網址條件，登記為已修正" />
+      <DemoStep n="5" what="重跑 release，放行部署" tone={green} result="測試全部通過，網站檢查正常" />
     </div>
     <Banner top={872}>
-      同一項資安風險走完完整流程：靜態檢查放行 → <Hi>develop AI 預警</Hi> → <Hi>release 測試阻擋並由 AI 診斷根因</Hi>。
+      從 <Hi>develop 提醒</Hi>、release 測試阻擋，到修正後部署，對照三份 Azure Pipeline 紀錄。
     </Banner>
     <Footer />
   </div>
 );
 
-// ── 原文摘錄版：報告文字用大字照抄，右邊放原始截圖縮圖證明出處 ──
+// ── Azure DevOps 報告摘要 ──
 
 const reportBg = '#2b2b2b';
 const reportCode = '#9fc6ff';
@@ -1126,20 +1039,20 @@ const QuotePage = ({
   quote,
   points,
   source,
-  label = 'AI 審查報告 · 原文摘錄',
+  label,
 }: {
   n: 1 | 2 | 3;
   phase: '開發' | '測試' | '部署';
   stage: Stage;
   title: string;
-  label?: string;
+  label: string;
   quote: ReactNode;
   points: { lead: string; text: ReactNode }[];
   source: Evidence;
 }) => (
   <div style={fill}>
-    <Header eyebrow={`實際運行紀錄 ${n}/3 · ${phase}`} title={title} />
-    <FlowTracker active={stage} note="實際運行紀錄" />
+    <Header eyebrow={`Token 驗證案例 ${n}/3 · ${phase}`} title={title} />
+    <FlowTracker active={stage} note="Token 驗證案例" />
     <div
       style={{
         position: 'absolute',
@@ -1171,10 +1084,10 @@ const QuotePage = ({
           gap: 14,
         }}
       >
-        <div style={{ fontSize: 20, fontWeight: 800, color: muted, letterSpacing: '0.06em' }}>原始執行紀錄</div>
+        <div style={{ fontSize: 20, fontWeight: 800, color: muted, letterSpacing: '0.06em' }}>Azure DevOps · 原始建置</div>
         <div style={{ fontFamily: mono, fontSize: 22, fontWeight: 700 }}>{source.build}</div>
         <div>
-          <ReportLink href={source.url} size={24} />
+          <a href={`https://dev.azure.com/FET-IDTT/prod-iips/_build/results?buildId=${source.id}&view=results`} target="_blank" rel="noopener noreferrer" style={{ color: '#234980', fontSize: 22, fontWeight: 700 }}>開啟建置摘要與報告 ↗</a>
         </div>
       </div>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 26 }}>
@@ -1186,7 +1099,7 @@ const QuotePage = ({
       </div>
     </div>
     <Source>
-      出處：Azure DevOps · service-iips-frontend · 建置 {source.build} · {source.date} · commit {source.commit}
+      Azure DevOps · service-iips-frontend · #{source.id} · commit {source.commit} · ai-code-review / report.md
     </Source>
     <Footer />
   </div>
@@ -1197,38 +1110,25 @@ const EvidenceDev: Page = () => (
     n={1}
     phase="開發"
     stage="review"
-    title="靜態檢查全部放行，AI 審查抓到 Token 外洩風險"
+    title="develop 審查指出 Token 風險，外部呼叫情境待確認"
+    label="Azure Pipeline · AI 審查報告與部署後日誌摘要"
     quote={
       <>
-        <div style={{ fontSize: 36, fontWeight: 800 }}>AI 審查發現 2 項問題，請人工確認</div>
-        <div style={{ borderLeft: '5px solid var(--osd-accent)', paddingLeft: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
-          <RLine head="1. 外部請求也會收到登入 Token">
-            <span style={{ color: '#ffd27d', fontWeight: 800 }}>（待確認）</span>
-          </RLine>
-          <RLine>
-            <RCode>src/api/axios/axiosIns.ts:103</RCode>
-          </RLine>
-          <RLine head="影響：">
-            若有頁面或 API 封裝以此實例呼叫第三方服務，該服務會取得目前登入者的 Token，可能存取其授權範圍內的資料或操作。
-          </RLine>
-          <RLine head="修正：">
-            恢復只對受保護的站內 API 帶入 Token 的條件；若確有串接需求，改用獨立 <RCode>axios</RCode> 實例或受信任來源白名單。
-          </RLine>
-        </div>
-        <RLine head="備註：">AI 依上下文未見實際外部呼叫點，因此誠實標為「待確認」；不誇大把握度。</RLine>
+        <RLine head="AI 審查發現 2 項問題，請人工確認" />
+        <RLine><Badge n="1" />外部請求也會收到登入權杖（待確認）</RLine>
+        <RLine><RCode>src/api/axios/axiosIns.ts:103</RCode></RLine>
+        <RLine>有權杖就加上 Bearer。若透過同一個實例呼叫第三方服務，登入權杖可能被送到外部。</RLine>
+        <RLine head="判斷依據">　送審內容沒有列出實際呼叫外部服務的位置。</RLine>
+        <RLine><Badge n="2" />STAGE 資安閘道移除開放式重新導向掃描（建議）</RLine>
+        <RLine><RCode>scripts/ai-review/run-stage-tests.mjs:50</RCode></RLine>
       </>
     }
     points={[
-      { lead: '標明把握度', text: '點出檔案與行號，並說明因未見外部呼叫端先標「待確認」' },
-      { lead: '只提醒不擋', text: 'post-deploy 標示「有待確認項目（未阻擋）」' },
-      { lead: '持續追蹤', text: '未處理前，推上 release 會再列出來提醒' },
+      { lead: '精準且克制', text: '點出 axiosIns.ts:103 風險，因未見外部呼叫端，老實標「待確認」不誇大。' },
+      { lead: '不擋開發節奏', text: '只提醒不阻擋 DEV 部署，降低工程師摩擦。' },
+      { lead: '跨分支追蹤', text: '建立問題指紋，推上 release 若未結案會持續告警。' },
     ]}
-    source={{
-      build: 'develop_20261218.4',
-      date: '2026-12-18',
-      commit: '8af2f71e（驗證案例，已還原）',
-      url: buildUrl(239199),
-    }}
+    source={{ build: 'develop_20261218.4', id: 239199, commit: '8af2f71e' }}
   />
 );
 
@@ -1237,40 +1137,23 @@ const EvidenceTest: Page = () => (
     n={2}
     phase="測試"
     stage="review"
-    title="同一風險進入 release：測試閘道阻擋 STAGE，AI 診斷根因"
+    title="release 有 1 項測試失敗，Pipeline 擋下 STAGE 部署"
+    label="Azure Pipeline · release 程式測試與 AOAI 診斷摘要"
     quote={
       <>
-        <div style={{ fontSize: 33, fontWeight: 800 }}>
-          <Badge n="①" />
-          已阻擋 Stage 部署：1 項自動檢查或自動測試未通過
-        </div>
-        <RLine head="執行結果：">總計 101｜通過 100｜失敗 1（耗時 15 秒）</RLine>
-        <RLine>❌ API 整合與錯誤處理測試：通過 3／失敗 1</RLine>
-        <RLine head={<><Badge n="②" />develop 審查問題的追蹤</>} />
-        <RLine>
-          [仍未解決]（嚴重）外部請求也會收到登入 Token — <RCode>axiosIns.ts:103</RCode>
-        </RLine>
-        <RLine head={<><Badge n="③" />已由測試證實的失敗（事實）</>} />
-        <RLine>
-          <RCode>api-integration.test.mjs</RCode>：預期 <RCode>null</RCode>，實際收到 <RCode>Bearer [REDACTED:TOKEN]</RCode>
-        </RLine>
-        <RLine head="AI 推測的可能根本原因（推測，需開發者驗證）" />
-        <RLine>
-          <RCode>axiosIns.ts</RCode> 無條件設定 <RCode>Authorization</RCode>，diff 顯示受保護路徑與非外部網址檢查已被移除；建議恢復判斷。
-        </RLine>
+        <RLine><Badge n="1" />API 整合與錯誤處理測試　通過 3 項，失敗 1 項</RLine>
+        <RLine><RCode>scripts/stage-tests/api-integration.test.mjs</RCode></RLine>
+        <RLine>預期沒有 Authorization，實際讀到 <RCode>Bearer [REDACTED:TOKEN]</RCode>。</RLine>
+        <RLine><Badge n="2" />develop 追蹤　外部請求也會收到登入權杖，仍未解決。</RLine>
+        <RLine><Badge n="3" />AOAI 推測　攔截器移除了網址條件，只要有權杖就會加上 Bearer。建議先檢查 <RCode>axiosIns.ts</RCode>。</RLine>
       </>
     }
     points={[
-      { lead: '① 由測試擋', text: 'API 整合測試失敗，STAGE 部署直接擋下' },
-      { lead: '② 跨分支追蹤', text: 'develop 抓到的同一題，到 release 標「仍未解決」' },
-      { lead: '③ 事實與推測分開', text: '錯誤裡的 token 已遮罩，AI 精準指出移除檢查的根因' },
+      { lead: '測試證據', text: '建置機器用模擬資料實測，並自動遮罩錯誤內的 Token。' },
+      { lead: '阻擋依據', text: '由確定性測試直接擋下，AOAI 診斷加速鎖定根因。' },
+      { lead: 'Pipeline 結果', text: '審查階段失敗，後續建置、推映像檔與部署 STAGE 全跳過。' },
     ]}
-    source={{
-      build: 'release_20261218.2',
-      date: '2026-12-18',
-      commit: '2256371e',
-      url: 'https://dev.azure.com/FET-IDTT/prod-iips/_build',
-    }}
+    source={{ build: 'release_20261218.2', id: 239204, commit: '2256371e' }}
   />
 );
 
@@ -1279,53 +1162,28 @@ const EvidenceDeploy: Page = () => (
     n={3}
     phase="部署"
     stage="deploy"
-    title="修正並登記後重推：101 項全過、部署完成且同一份報告驗收"
-    label="部署後報告（post-deploy ＋ report）· 原文摘錄"
+    title="修正後測試全部通過，STAGE 部署與網站檢查成功"
+    label="Azure Pipeline · release 審查報告與 postDeployCheck 日誌摘要"
     quote={
       <>
-        <div style={{ fontSize: 38, fontWeight: 800 }}>
-          <Badge n="①" />
-          部署結果（stage）：<span style={{ color: '#7ee2a8' }}>✅ 網站正常</span>
-        </div>
-        <div style={{ display: 'grid', gridTemplateColumns: '270px 1fr', rowGap: 10, columnGap: 18, fontSize: 25, lineHeight: 1.4 }}>
-          <b>網址 ／ 建置</b>
-          <span>
-            <RCode>https://iips-stag.fareastone.com.tw</RCode>（<RCode>release_20261218.3</RCode>）
-          </span>
-          <b>驗證內容</b>
-          <span>
-            首頁 HTTP 200，主程式 <RCode>/assets/index-DliBHNHC.js</RCode> HTTP 200
-          </span>
-          <b>AI Code Review</b>
-          <span>⚠️ 有待確認項目（未阻擋：AI 只提醒，不擋部署）</span>
-        </div>
-        <div style={{ borderTop: '1px solid #4a4a4a', paddingTop: 14, display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <RLine head={<><Badge n="②" />release 程式測試結果：</>}>
-            總計 101｜通過 101｜失敗 0（API 整合測試 4／4 通過）
-          </RLine>
-          <RLine head={<><Badge n="③" />develop 審查問題追蹤：</>}>
-            <span style={{ color: '#7ee2a8', fontWeight: 800 }}>[已修正]</span>（嚴重）外部請求也會收到登入 Token —{' '}
-            <RCode>axiosIns.ts:103</RCode>
-          </RLine>
-        </div>
+        <RLine><Badge n="1" />部署後驗證　首頁與主程式都回傳 HTTP 200</RLine>
+        <RLine><RCode>/assets/index-DliBHNHC.js</RCode></RLine>
+        <RLine><Badge n="2" />程式測試　全部通過</RLine>
+        <RLine>API 整合與錯誤處理測試　4／4 通過</RLine>
+        <RLine><Badge n="3" />develop 追蹤　1 項已修正、1 項核准例外、1 項尚待確認</RLine>
+        <RLine>已修正　外部請求也會收到登入權杖　<RCode>axiosIns.ts:103</RCode></RLine>
       </>
     }
     points={[
-      { lead: '① 部署後自動驗', text: '檢查首頁與主程式皆 HTTP 200，判定網站正常' },
-      { lead: '② 測試全綠放行', text: '101 項測試全部通過，API 整合測試從失敗變通過' },
-      { lead: '③ 追蹤閉環', text: 'axiosIns 問題已標「已修正」，剩餘低風險項只提醒不擋' },
+      { lead: '修正與閉環', text: '恢復網址檢查並在 triage-decisions.json 登記結案。' },
+      { lead: '低風險不擋', text: '另筆低風險待確認項目留痕提醒，不干擾正常上線。' },
+      { lead: '部署後驗證', text: 'STAGE 首頁與主程式皆回傳 HTTP 200，結果與審查彙整。' },
     ]}
-    source={{
-      build: 'release_20261218.3',
-      date: '2026-12-18',
-      commit: '621919cd（修正提交 bae43a65 合併後部署）',
-      url: 'https://dev.azure.com/FET-IDTT/prod-iips/_build',
-    }}
+    source={{ build: 'release_20261218.3', id: 239206, commit: '621919cd' }}
   />
 );
 
-// ── 13 總結 ─────────────────────────────────────────────
-
+// ── 12 總結 ─────────────────────────────────────────────
 const SummaryRow = ({ n, name, children }: { n: string; name: string; children: ReactNode }) => (
   <div
     style={{
@@ -1349,10 +1207,13 @@ const Takeaways: Page = () => (
     <Header eyebrow="總結" title="AI 的角色，從「幫忙寫」延伸到「幫忙把關」" />
     <div style={{ position: 'absolute', left: PAD, right: PAD, top: 290, display: 'flex', flexDirection: 'column' }}>
       <div style={{ fontSize: 32, fontWeight: 800, color: muted, marginBottom: 6 }}>Code Review Agent 做了什麼</div>
-      <SummaryRow n="1" name="開發">審查每次修改，問題標明把握度</SummaryRow>
-      <SummaryRow n="2" name="測試">release 測試失敗時診斷原因，追蹤 develop 問題</SummaryRow>
-      <SummaryRow n="3" name="部署">確定性規則決定擋不擋，部署後出報告</SummaryRow>
+      <SummaryRow n="1" name="開發">develop 跨檔案審查異動，附證據標示把握度</SummaryRow>
+      <SummaryRow n="2" name="測試">release 程式測試守紅線，失敗時 AI 協助診斷與追蹤</SummaryRow>
+      <SummaryRow n="3" name="部署">固定規則守住自動閘道，部署後驗證並交由工程師確認</SummaryRow>
     </div>
+    <Banner top={810}>
+      <Hi>固定規則負責把關，AI 負責跨檔案風險偵測與診斷，最終由工程師拍板。</Hi>
+    </Banner>
     <Footer />
   </div>
 );
@@ -1364,14 +1225,12 @@ export const meta: SlideMeta = {
 
 export default [
   Cover,
-  Origin,
   Talk,
   Pyramid,
   Mvp,
   Local,
   AiCall,
-  AiWork,
-  Deploy,
+  ReviewAndDeploy,
   DemoSetup,
   EvidenceDev,
   EvidenceTest,
@@ -1379,380 +1238,121 @@ export default [
   Takeaways,
 ] satisfies Page[];
 
-// 講稿：口語化、可以照著念。【 】裡是動作提示，不用念出來
+// 演講者講稿（約 17～19 分鐘，順讀不斷節奏，兼顧非工程師好懂與工程專業度）
 export const notes: (string | undefined)[] = [
   // 01 封面
-  `【開場，先深呼吸，看著大家】
-大家好，我是 Ken。
-今天想跟大家分享我下半年做的一個東西：
-我把公司的 Azure OpenAI，就是大家常聽到的 AOAI，接進 IIPS 前端的 Azure Pipeline，
-做成一個會幫忙審查程式的 AI，我叫它 AI Code Review Agent。
-
-【指右邊議程】
-今天大概分五個部分：
-第一，為什麼需要 AI 來審查；
-第二，AI 審查在整個防線裡面，放在哪個位置；
-第三，我會照實際的流程走一遍，從本機開發、到 Pipeline 裡的 AI 審查、再到部署；
-第四，看幾份實際跑出來的紀錄，證明它真的在運作；
-最後做個總結。
-好，那我們開始。`,
-  // 02 緣起
-  `【換頁】
-先講一下，為什麼會做這件事。我照時間軸，從左邊講到右邊。
-
-2025 年，我的重心主要放在前端架構調整，還有頁面的效能優化。
-
-到了 2025 年底，IDTT 的員工大會上，Peter 一直強調公司的資安。
-從那時候開始，資安就變成我們的優先事項。
-
-所以 2026 上半年，我在四個前端專案，IIPS、DMP、5G 共桿，還有 Gogoro UPS，
-加上了開發階段的資安防護。簡單講就是三件事：
-commit 之前，自動檢查有沒有把密碼、金鑰寫進程式；
-用 ESLint 擋掉危險的寫法；
-還有讓 AI 寫程式的時候，自動套用資安規則。
-
-到了下半年，就是今天的主題：把 AOAI 接進 Pipeline，做成 AI Code Review Agent。
-
-【指下面黑色那條】
-那為什麼要做？
-因為現在 AI 寫程式越來越快，改的東西越來越多，老實說，人已經看不完了。
-所以我就想，能不能讓 AI 在 Pipeline 裡幫忙審查？
-但是 AI 也會看錯。
-所以真正的問題是：讓 AI 幫忙審查，那這個審查本身，我們要怎麼信任它？`,
-  // 03 演講
-  `【換頁】
-這個問題，我是從一場演講找到方向的。
-
-YouTube 上有一個頻道叫 AI Engineer，他們會把研討會的演講免費放上網，到現在已經有一千五百場以上。
-我挑的這場，標題叫 All Code Is Slop, Except Mine。
-Slop 的意思，是 AI 大量產出、但品質很粗糙的程式。
-這個標題有點開玩笑，意思是「大家寫的都是垃圾，除了我的」。
-
-她要回答的，就是上面這個問題：AI 寫得比人看得快，要怎麼信任它？
-她的答案是：不能靠人多看幾眼，要靠專案的環境，自動幫你把關。
-
-【指四張卡片】
-下面四張卡片是她的四個重點，我一個一個講。
-
-第一，信任來自環境。
-不是閉著眼睛相信 AI，而是把它工作的環境弄好，讓它一開始就做對。
-
-第二，程式碼是 AI 最大的輸入。
-專案裡如果有偷懶的寫法，AI 會以為「喔，這個專案就是這樣寫」，然後一直複製。
-她舉了一個例子：AI 很愛用 setTimeout 來打補丁，還會寫註解幫自己找理由，結果整個專案到處都是計時器。
-
-第三，每糾正一次，就變成一個自動檢查。
-發現 AI 犯錯，不要只在規則檔多寫一行「請不要這樣做」，
-而是寫成 lint 規則，或從架構上讓它根本寫不出來。
-
-第四，先打基礎，再談自動化。
-流程本身是壞的，自動化只會讓爛程式產出得更快。所以先從一條 lint 規則開始就好。
-
-【指下面講者介紹】
-講者叫 Lauren Tan，她待過 Netflix 和 Meta 的 React 團隊，是 React Compiler 的核心成員，現在在 SpaceXSI 開發 Grok Bot。
-她一個月上線三千個 PR，團隊的 PR 被退回的比例，只有大概百分之零點五。
-所以她講的這套方法，是有實際成果在支撐的。
-
-她把這套方法整理成五層，我們看下一頁。`,
-  // 04 五層防線
-  `【換頁】
-這張圖就是她提出的五層防線。它是一個倒三角形，從上到下有五層。
-
-【指左邊箭頭】
-先看左邊這個箭頭，寫的是「成本」，上面低、下面高。
-這個成本，不是說導入要花多少錢，
-而是：每一次要靠這一層抓到問題，要付出多少代價。
-
-為什麼越下面越貴？我用三句話講：
-第一，上面的做一次就好，之後電腦自動擋；最下面的人工審查，每改一次程式，就要有人重看一次。
-第二，上面的檢查是確定的，寫錯一定擋；越下面越靠判斷，不管是 AI 還是人，都可能看漏。
-第三，程式量變多的時候，工具一樣擋得住；靠人看的話，就會越來越看不完。
-
-【指右邊每一層】
-接下來我從上往下，很快講一遍。
-
-第 1 層，程式碼本身。
-例如開外部網址，我們做一個共用函式，大家都用它，就不會有人忘記加安全設定。錯的寫法，根本寫不出來。
-
-第 2 層，靜態分析，就是 ESLint 這類工具。
-commit 的時候，幾秒鐘就檢查完，寫錯直接擋下來。
-
-第 3 層，驗證。
-把程式真的跑起來檢查。會多花幾分鐘，但還是電腦自動做。
-
-第 4 層，文字規則，就是我們寫給 AI 看的規則文件。
-寫起來很容易，但 AI 讀了不一定照做，所以靠不太住。
-
-第 5 層，人工審查。
-最花時間，人也會累、會漏看，所以放在最後一關。
-
-【指粉紅色那條】
-這邊要特別提醒一下：從上到下是「成本」的排序，不是執行的順序。
-像第 4 層的規則，其實是最早用到的，AI 一開始寫程式就會先讀。
-它排在第 4 層，是因為它沒有強制力。
-
-所以她的建議很簡單：同一個問題，能在上面擋，就不要留到下面。
-舉個例子，「不能用 v-html」這件事，
-與其寫在規則裡拜託 AI 注意，再請同事幫忙看，
-不如直接寫成 ESLint 規則，commit 的時候就擋掉。
-
-【指右下黑色那句】
-右下角這句是她的原話：
-每次糾正 AI 的時候，想想怎麼把它變成一條確定性的檢查，而不是在規則檔多加一行。
-
-這也是為什麼，我把 AI 審查放在最下面一層。
-它很有用，但它是最後一道防線，不是第一道。
-所以在我的設計裡，AI 負責找問題；真正決定擋不擋部署的，還是那些確定的檢查。`,
-  // 05 實際執行順序
-  `【換頁】
-剛剛那張是講者的原圖，排的是成本。
-這一頁，我把它換成 IIPS 實際的執行順序。
-
-【指右邊】
-右邊由上到下，就是真正發生的先後。每一步的底色，對應左邊倒三角的那一層。
-
-我一步一步講：
-第 1 步，寫程式的時候。AI 先讀資安規則，改用共用的資安函式。這是第 4 層加第 1 層。
-第 2 步，本機 commit。secretlint 擋金鑰，ESLint 擋危險寫法。這是第 2 層。
-第 3 步，Pipeline 建置。再跑一次 lint、型別檢查和資安測試。也是第 2 層。
-第 4 步，部署之前。把打包好的程式真的跑起來，看安全標頭有沒有送出去。這是第 3 層。
-第 5 步，Pipeline 審查。AOAI 讀同一份資安規則，審查這次的修改。這是第 5 層，由 AI 來做。
-第 6 步，最後，人看報告，做決定。也是第 5 層。
-
-大家可以看到，執行的順序跟層數不一樣。
-今天的主角，就是第 5 步和第 6 步：AI 先找問題，再由人決定。
-
-【指最上面那條三段流程】
-接下來我照流程一段一段講。
-最上面這一條，把整個流程分成三段：
-第一段，在自己電腦上開發；
-第二段，push 之後，Pipeline 裡的 AI 審查；
-第三段，Pipeline 的部署。
-後面每一頁，上面都會亮起現在講到哪一段。`,
-  // 06 ① 本機開發
-  `【換頁】
-先講第一段，本機開發。大家可以看到，上面亮的是「本機開發」。
-
-這一段有兩件事。
-
-【指左邊卡片】
-第一件，AI 寫程式的時候。
-AI 動手之前，會先讀我們的資安規則檔。
-
-這份規則不是我自己想的，是照 OWASP 的標準寫的。
-OWASP 是一個國際的非營利資安組織，業界很多資安規範都參考它。
-我用的是它的 ASVS 5.0，大家可以把它想成一份「應用程式的資安檢查清單」。
-它分成 L1、L2、L3 三個等級，越高越嚴格，我們的目標是 L1 加 L2。
-規則檔裡每一條都標了對應的條號，所以有人問「為什麼要這樣寫」，都查得到出處。
-另外也對照了大家比較常聽到的 OWASP Top 10，就是最常見的十大網站資安風險。
-
-【指下面那排標籤】
-規則總共分六類，就是下面這一排：
-機密處理、XSS 和使用者輸入、檔案上傳、敏感資料記錄、相依套件，還有 Vue 官方的資安指南。
-
-所以 AI 一開始就知道哪些寫法不能用。
-例如開外部網址，就要用我們的共用函式，不能自己寫。
-
-【指右邊卡片】
-第二件，git commit 的時候。
-我們設定了自動檢查，commit 的時候會跑兩個工具：
-secretlint，檢查有沒有不小心把金鑰、密碼寫進程式；
-ESLint，檢查有沒有用到危險的寫法，像 v-html、eval。
-只要有一個不過，commit 就失敗，程式根本送不出去。
-
-【可選現場示範，約 30 秒：切到 VS Code】
-我直接示範一次。
-【在程式裡寫一行假的金鑰，執行 git commit】
-大家看，commit 被 secretlint 擋下來了，它告訴我哪一行有金鑰。
-【把那行刪掉】
-刪掉之後，commit 就過了。這一關完全在自己的電腦上，幾秒鐘就跑完。
-
-【指下面黑色那條】
-這兩關都過了，才會 push 上去，進入下一段：Pipeline 裡的 AI 審查。`,
-  // 07 ② AI 審查：AI 怎麼被呼叫
-  `【換頁】
-第二段，push 之後，進到 Pipeline 的 AI 審查。
-這一頁先講，AI 是怎麼被叫起來的。
-
-先解釋一個名詞：K8S。
-大家可以把它想成一個「幫我們跑程式的管理系統」。我們的 IIPS 網站，本來就部署在公司的 K8S 上。
-
-公司的 AOAI 有一個限制：只接受從 K8S 裡面連過來。
-可是 Pipeline 建置用的機器在 K8S 外面，直接連不到。
-所以我把它拆成四步，就是上面這四格，從左到右：
-
-第一，在建置機器上，先把這次改的程式整理好，把機密遮掉。
-第二，把它打包，放到公司的倉庫 Harbor。
-大家可以把它想成一個便當，裡面只裝審查需要的東西。
-第三，請 K8S 拿這個便當，開一個只用一次的小程式，叫做 Pod。
-因為它在 K8S 裡面，所以連得到 AOAI，由它把程式送給 AI 審查。
-第四，審查完，報告拿回 Pipeline，這個小程式就刪掉。
-
-【指左下】
-左下是送給 AI 的內容。
-我們不是把整個專案丟給 AI，只送這次改的東西，再加上直接相關的檔案。
-例如改了一個共用函式，就會一起送「誰在呼叫它」，AI 才看得出會不會影響到別的頁面。
-送出去之前，會先把金鑰這類東西遮掉。下面就是例子：原本的 token，被換成 REDACTED。
-
-【指右下】
-右下是安全上的設計，我挑兩個講：
-第一，AI 的金鑰不會寫成檔案留在機器上，用完就跟著刪掉。
-第二，AI 的回答會先過濾。因為 Pipeline 會把某些格式的文字當成指令來執行，
-不過濾的話，AI 的回答可能被當成指令。
-其他幾點，大家可以看一下畫面。`,
-  // 08 ② AI 審查：develop 與 release
-  `【換頁】
-還是在 AI 審查這一段。
-同一個 Agent，推到不同的分支，做的事情不一樣。
-
-【指左邊】
-左邊是推上 develop，就是平常開發的時候。
-AI 會審查這次改的程式，看三件事：有沒有資安漏洞、會不會讓功能壞掉、有沒有違反我們的分層架構。
-
-AI 找到的每個問題，都要標明它有多少把握：
-「已確認」，代表有程式碼當證據；
-「待確認」，代表需要人再補資料，或實際測試看看；
-「建議」，代表不影響功能。
-這樣看報告的人，就知道哪些要先看。
-
-在 develop，AI 只提醒，不會擋部署。
-因為我們還沒有足夠的資料，證明 AI 的誤判夠少。
-如果人確認 AI 看錯了，就登記在 triage-decisions.json 這個檔案，之後就不會再提醒。
-
-【指右邊】
-右邊是推上 release，就是要上 STAGE 的版本。
-這時候會先跑四組程式測試。
-因為 STAGE 外網是關的，所以這些測試是在建置機器上用假資料跑，不連 STAGE 網站。
-只要有一組失敗，就擋下 STAGE 部署。
-
-測試失敗的時候，AI 會看錯誤訊息，推測可能的原因。
-報告裡會把「測試證實的事實」跟「AI 推測的原因」分開寫，避免大家把 AI 的猜測當成結論。
-另外，也會檢查 develop 那時候找到的問題，現在有沒有人處理。
-
-【指下面黑色那條】
-這一段用一句話講：AI 負責找問題、找原因；擋不擋部署，交給下一段的規則。`,
-  // 09 ③ 部署
-  `【換頁】
-第三段，Pipeline 的部署。
-
-這一頁的標題就是重點：擋不擋部署，是由固定的規則決定，不是 AI。
-
-規則就是中間這張表，我由上往下念：
-第一，lint、型別檢查、secretlint、資安測試，只要有一個沒過，直接擋下。develop 和 release 都一樣。
-第二，release 的程式測試沒過，擋下 STAGE 部署。
-第三，AI 審查發現問題，只提醒，請人確認。
-第四，develop 找到的問題，到了 release 還沒人確認，會提出警告。
-第五，AOAI 連不上、沒審查完，會標成「審查未完成」，不算通過。
-
-所以大家可以看到：會擋的，只有確定的檢查和測試。
-AI 發現問題，只是提醒；
-AI 連不上的時候，也不會卡住部署，但報告會清楚寫「審查未完成」，不會被當成通過。
-
-【指下面兩點】
-部署完之後，還會自動檢查網站首頁和主程式能不能正常載入，
-再把 AI 審查的結論和部署結果，寫成一份報告。
-
-最後一點：我已經預留了一個設定，可以讓「AI 確認的嚴重問題」也擋部署。
-但現在還沒有足夠的資料證明 AI 夠準，所以先不打開。
-之後量過誤判的比例，再來決定。`,
-  // 10 驗證案例設計
-  `【換頁】
-前面講的都是設計。接下來我用真實跑完 Azure Pipeline 的紀錄，帶大家看同一個資安風險怎麼走完三個階段。
-
-【指左邊程式碼】
-我們在共用的 API 攔截器 axiosIns.ts 建立一個驗證案例。
-原本的程式會檢查：只有呼叫站內受保護的 API，才帶入登入者的 Bearer Token。
-這個驗證案例把網址檢查拿掉，改成紅色這一行：只要已登入，不論打哪個網址都一律帶入 Token。
-
-【指「風險說明」】
-這樣一改，只要有地方呼叫 /noauth 開頭的公開接口，或是外部第三方服務，登入者的 Token 就會跟著送出去。
-但這段程式的語法、型別完全合法，ESLint 和 secretlint 都不會報錯。
-
-【指右邊流程，從 1 講到 5】
-1，本機 commit 和 develop 的自動檢查全部通過。
-2，進到 develop 的 AI 審查，AI 馬上抓到這個問題，標成「待確認」，只提醒不擋部署。
-3，接著先不修正，直接把同一個版本合併推上 release。結果 release 的 API 整合測試直接失敗、擋下 STAGE 部署，同時 AI 推測出精準的根因。
-4，最後依報告把檢查補回來、登記在確認紀錄裡。
-5，再推一次 release，測試全過、部署完成。
-
-【指下面黑色那條】
-同一項風險，靜態檢查放行，develop 由 AI 先預警，release 由確定性測試直接阻擋、並由 AI 協助診斷原因。我們直接看這幾份真實報告。`,
-  // 11 實際運行紀錄：開發
-  `【換頁】
-第一份紀錄，是推上 develop 的報告，建置編號 develop_20261218.4。
-
-【指左邊的報告摘錄】
-左邊是報告原文摘錄，右上角直接附了 Azure DevOps 原始報告連結，可以隨時點進去查。
-
-【指右邊第一點】
-第一，標明把握度。
-AI 精準指出是 axiosIns.ts 第 103 行，說明「外部請求也會收到登入 Token」，也給了具體的修正方式。
-而且它很誠實：因為這次送審的上下文沒看到實際呼叫外部網址的地方，所以標成「待確認」，不會亂誇大。
-
-【指右邊第二點】
-第二，只提醒不擋。
-這一次的 post-deploy 標示「有待確認項目（未阻擋）」，它不會卡住開發。
-
-【指右邊第三點】
-第三，持續追蹤。
-只要工程師還沒修正或登記確認，推上 release 的時候系統還會再列出來。我們看下一頁。`,
-  // 12 實際運行紀錄：測試
-  `【換頁】
-第二份紀錄，是把同一個版本合併推上 release，建置編號 release_20261218.2。
-
-【指框 ①】
-第一，由測試擋下部署。
-四組程式測試共 101 項，有 1 項沒過，就是 API 整合與錯誤處理測試。
-標題直接寫「已阻擋 Stage 部署」。再次強調，擋下來的是確定性測試，不是 AI。
-
-【指框 ②】
-第二，跨分支追蹤。
-第二段「develop 審查問題的追蹤」，直接把上一頁 develop 抓到的 axiosIns.ts 第 103 行列出來，標成「仍未解決」。
-
-【指框 ③】
-第三，事實與推測分開。
-「已由測試證實的失敗」列出事實：測試預期不該送 Token，實際卻收到 Bearer，而且連錯誤訊息裡的 Token 都被自動遮罩成 REDACTED。
-下面「AI 推測的可能根本原因」，AI 結合 diff 跟錯誤訊息，直接點出是 axiosIns.ts 移除了受保護路徑與非外部網址檢查，並給出修正方向。
-工程師打開這份報告，十秒就知道要改哪一行。`,
-  // 13 實際運行紀錄：部署
-  `【換頁】
-最後一份紀錄，是修正完、登記好確認紀錄後再推一次 release，建置編號 release_20261218.3。
-
-【指 ①】
-第一，部署後自動驗證。
-部署完，Pipeline 會自動檢查 STAGE 網站的首頁和主程式能不能正常載入。
-兩個都回 HTTP 200，判定「網站正常」，而且跟 AI 審查結論寫在同一份報告裡。
-
-【指 ②】
-第二，測試全綠放行。
-四組共 101 項程式測試全部通過，剛剛失敗的 API 整合測試也從失敗變成 4 項全過，所以這次放行部署。
-
-【指 ③】
-第三，追蹤閉環。
-大家看下面 develop 審查問題追蹤：剛剛那條嚴重的 axiosIns 問題，現在標成綠色的「已修正」。
-至於上面 AI Code Review 顯示「有待確認項目，未阻擋」，是因為還有一條低風險的舊測試紀錄尚未登記；這也剛好驗證我們前面的設計：AI 只提醒，不會擋部署。
-
-【補充，被問到再講】
-develop 部署到 DEV 的時候，驗證那一欄會寫「未驗證：驗證機器無法連線」。
-因為 DEV 外網依資安規定關閉，驗證機器連不到。
-連不到就老實標「未驗證」，不會被當成通過。
-
-從發現、阻擋、診斷到修正部署，這三份就是同一個案例完整跑完的真實紀錄。`,
-  // 14 總結
-  `【換頁】
-最後總結一下。
-
-這次做的事，用一句話講就是：AI 的角色，從「幫忙寫程式」，延伸到「幫忙把關」。
-
-Code Review Agent 在三個階段做的事：
-開發的時候，審查每一次修改，每個問題都標明 AI 有多少把握。
-測試的時候，release 測試失敗，AI 幫忙找原因，也追蹤 develop 的問題有沒有人處理。
-部署的時候，由確定的規則決定擋不擋，部署完再出一份報告。
-
-【放慢】
-最後一句話：
-確定的檢查負責擋，AI 負責找問題、找原因，最後由人來決定。
-
-以上是我今天的分享，謝謝大家。
-【停一下】大家有沒有什麼問題？`,
+  `大家好，我是 Ken。今天分享我在 IIPS 前端做的 AI Code Review Agent：把公司內部的 Azure OpenAI，也就是 AOAI，接進 Azure Pipeline，涵蓋開發、測試到部署。
+
+這套設計有一個核心原則：把「找風險」和「決定能不能上線」拆開。AI 負責幫忙找出潛在問題跟排查方向；真正決定版本能不能放行的，依然是明確的自動檢查、程式測試，以及工程師的人為確認。
+
+今天會照右邊四個段落講：先從一場很有啟發的演講切入，講五層防線的觀念；接著照實際流程走一遍，從本機開發、AI 審查到部署；然後用一個真實的「登入 Token」案例，帶大家看三次 Azure Pipeline 的執行紀錄；最後做個總結。`,
+
+  // 02 演講
+  `現在用 AI 寫程式越來越快、現在一個需求可能會改單一或是很多的檔案，單靠自己 trace code 很容易漏看；但如果把檢查全交給 AI，AI 自己也有機會看錯，那我們要看一下怎麼處理這問題怎麼跟 AI 協作？
+
+那在把 AOAI 接進 Pipeline 之前，我從今年 AI Engineer 的 YT 一場演講——All Code Is Slop, Except Mine
+
+講者 Lauren Tan 在 SpaceXSI 負責開發 Grokbot——這裡的 SI 是 Super Intelligence、超級智慧的意思，也就是原本馬斯克的 xAI 併入 SpaceX 後改名的部門。她的團隊靠這套「把關分層」原則，在單月破萬個 PR 的高產量下，還能把回滾率穩定壓在約百分之零點五。接下來我直接用她的五層防線，畫出 IIPS 裡工具跟 AI 的邊界。
+
+那我是借用了一個的觀念。那場演講主要是在講大規模的 AI 開發，但我直接取用其中一點來設計成這個審查機制：就是把確定性檢查寫成保底的審查機制，AI 只補工具看不到的盲區。
+
+對應到我們專案就是分三個方向：
+第一，確定性檢查優先，把用共用層、ESlint 跟測試明確判定的問題，全部交給工具守住紅線，不讓 AI 用猜的；
+第二，AI 專門補盲區，把 AOAI 留在靜態工具看不到的跨檔案影響、語意風險跟測試失敗診斷；
+第三，把人為確認放到最後，就算一人開發也能靠工具加 AI 當第二雙眼先過濾雜訊，最後由工程師做最決策。`,
+
+  // 03 五層防線
+  `這張倒三角是從她演講裡看到的然後我借用這個觀念，我拿它來切出 IIPS 裡「工具」跟「AI」的分工。左邊的「成本低到高」，意思是每次改程式、防同一個錯要花多少力氣：越上面寫好一次，之後寫程式、commit 或跑 Pipeline，工具就會自動防呆或報錯攔下來，幾乎零人力；越下面每次改程式都要人或 AI 重新看一遍，不只花時間，也還是會漏看。所以我們希望越多問題擋在上面越好
+
+第一層是「程式碼本身」，意思是在設計上，把最容易出錯的地方收斂成共用入口，讓AI在執行就做對。在 IIPS 裡，呼叫後端 API 都會經過共用層：登入 Token 只會送給站內受保護的服務，不會外洩到外部；後端發生異常時，也會把系統內部的錯誤細節過濾掉，不會直接顯示給使用者看。報表的匯入和匯出也有共用的安全模組。匯入時，會檢查檔案是不是偽造格式，而且只讀文字、不執行內容；匯出時，會把可能被 Excel 當成公式的內容，轉成純文字。例如說，如果有人故意在備註欄填一段公式，然後使用者在匯出報表打開後，那一格可能變成釣魚連結，一點下去，報表裡的資料就會被帶出去。所以在匯出時就先處理掉
+
+第二層是「靜態分析」，網站還不用跑起來，工具直接掃描程式碼就能抓錯。我們就是把常見的高風險寫法做成共用的資安規則，像是可能讓外部塞入惡意腳本的寫法、或是把敏感資料長期留在瀏覽器裡的做法，只要一寫到或是偵測到就直接報錯擋下。
+
+第三層是「執行期驗證」，有些設定只看程式碼看不準，必須把打包好的網站真的跑起來實測。以 IIPS 的開發環境作為例子的話就是每次打包完，Pipeline 會先在建置機器上，用 Docker 把網站暫時跑起來，這時候還沒部署到 K8S。接著實際連線檢查：確認 CSP 這類安全標頭都有送出，用來防範惡意腳本，確認沒問題後才會推送映像檔、往下部署。
+
+第四層是「文字規則」，像是 AGENTS.md、skills 這類寫給 AI 看的規則檔。在 IIPS，我是依照VUE官方文件跟 OWASP 的資安標準，整理出一份前端資安規則，讓 AI 寫程式前先走對方向。
+
+第五層人工審查成本最高。每次糾正 AI，先想能不能升級成確定性的檢查，而不是 AI 犯錯時，只在 AGENTS.md、skills 裡面多寫說「以後不要這樣做」。前三層擋得住的都交給工具，剩下工具看不到的跨檔案語意風險與失敗診斷，就第五層由 AOAI 輔助工程師確認
+
+OWASP Open Worldwide Application Security Project 是推廣軟體安全的國際非營利組織，免費公開各種資安標準和指南，也是國際上很有公信力的資安組織
+ASVS Application Security Verification Standard 是他們出的應用程式安全驗證標準，等於一份有編號的檢查清單。我們的前端資安規則就是對照它的 L1 和 L2 整理的。`,
+
+  // 04 從既有資安檢查延伸到 AI Review
+  `這一頁把剛才的成本分層，轉換成 IIPS 在 develop 和 release 上實際跑的執行順序。
+
+左邊是設計規範：原本已經把 Token 邊界、檔案上傳與錯誤過濾集中到共用層，也在 COMMIT 前做機密與危險語法攔截；那我是在既有防線上加上 AOAI，讓它在 develop 幫我看跨檔案風險，在 release 測試失敗時幫忙找原因。至於 Pipeline 要不要自動擋下部署，完全交給確定性標準的程式來決定——不論 develop 還是 release，只要沒過就直接擋下；AI 只做提醒與診斷、不會單憑 AI 的判斷就擋住部署，最終確認要不要放行的還是由工程師決定。
+
+右邊是完整流程：第一步就是依照 local 的資安規則來開發；第二步提交前跑 secretlint 與 ESLint；第三步 push 上去後，Pipeline 先跑公司既有的 Sonatype，再重跑全套自動檢查，release 還會加跑程式測試；第四步進到 AI 審查跟失敗診斷——在 release 就算測試失敗，系統也會先讓 AI 把原因分析完把報告產出來後，最後才依測試失敗結果擋下部署；第五步就是推送映像檔前先啟動容器驗證安全標頭；最後第六步部署完成後檢查彙整摘要給工程師確認。
+
+接下來我就照最上方「本機開發、AI 審查、部署」這三段展開說明。`,
+
+  // 05 ① 本機開發
+  `第一段是 local 開發，問題在自己電腦上就解決，成本最低。
+
+左邊是 AI 寫程式階段套用的資安規則檔。它是對標國際資安標準 OWASP Top 10 跟 Vue 官方文件，涵蓋下面六大類，從 Token 控管、檔案上傳、excel 公式注入到錯誤過濾都納入規範。
+
+右邊是 commit 階段，在電腦上在 COMMIT 前會自動檢查，每次存進版控都會跑兩個工具：secretlint 掃描誤寫進程式的金鑰、密碼；ESLint 則載入跨專案共用的資安規則，擋下高風險網頁寫法與不安全的瀏覽器儲存。
+
+但即使本機的檢查還是有可能被跳過，所以只要一 push 上去，Pipeline 一定會強制再重跑一次全套檢查。`,
+
+  // 06 ② AI 審查：AI 怎麼被呼叫
+  `推上程式碼後進入第二段：Pipeline 裡的 AI 審查。實作上第一個要處理的是企業內網隔離。
+
+公司的 AOAI 有限制，只有內部的 K8S 連得到，但 Pipeline 的建置機器連不到。所以我把它拆成四步。第一步，建置機器先跑自動檢查，再整理這次改了哪些程式，把敏感資料遮掉。第二步，把整理好的內容打包，放到公司內部的 Harbor 倉庫。第三步，在 K8S 裡開一個臨時環境，把這包拿來跑，由它去問 AOAI。第四步，拿回報告，然後馬上把臨時環境刪掉。
+
+左半邊是送給 AI 的內容。主要是這次改了哪些程式，但只看改的那幾行不夠，所以程式會自動找出「這個檔案用到誰」跟「誰用到這個檔案」，一起送給 AI 看。送的量有上限，如果有檔案放不下，會直接告訴 AI 哪些沒送，避免它資訊不足還亂猜。送出前也會先把金鑰、Token、IP 跟 Email 都遮掉。
+
+右半邊是安全上的設計，主要是兩件事。第一是用完就刪，AOAI 金鑰跟臨時環境，跑完就馬上刪除。第二是防止有人在程式碼裡面藏指令，AI 只負責檢查程式碼，不會照裡面寫的去做；Pipeline 也只接受警告跟錯誤訊息，其他指令一律不執行。`,
+
+  // 07 ③ 開發與測試環境的分工
+  `這是開發跟測試環境的分工
+
+左邊是 local 端寫完就直接 push 上去，AI 幫我做跨檔案檢查，專注在資安資料流、功能跟共用元件影響。每條發現都會附程式碼的根據——如果有直接根據的就是「已確認」、缺上下文或需實測就是「待確認」、沒有功能錯誤的防禦缺口就寫「建議」；只提醒不擋部署。
+
+右邊是進入測試環境，建置機先用模擬資料跑測試，看一下在登入、權限不足、後端出錯這些情況，看程式的反應對不對。只要有一個失敗就直接擋部署。測試失敗時 AOAI 會去診斷原因，然後拆分「測試狀況」跟「AI 推測」，讓工程師更快地找到原因。
+
+下面三列就是判定規則：有確定性的自動檢查，沒過直接擋；AI 發現的問題跟未確認項目只提醒、不卡部署
+
+部署完之後，Pipeline 會自動檢查首頁跟主程式能否正常載入然後整理成報告`,
+
+  // 08 驗證案例設計
+  `講完架構，接下來看一個在 Azure DevOps 完整跑完的真實案例，驗證同一個風險怎麼走完三個階段。
+
+在剛才提到的共用 API 攔截器。綠色是原本的條件：要有登入 Token、目標是站內 /auth/ 路徑、且不是外部網址，才會自動在請求的 Authorization 欄位帶上登入 Token。我刻意把後兩個網址條件拿掉，改成紅色這行：只要已登入，打哪個網址都帶 Token。
+
+這類問題正好踩在靜態工具盲區——語法、型別、ESLint、secretlint 全部綠燈通過；只點一般登入後的頁面也完全看不出異狀。但只要有任何地方透過它打公開的 /noauth 介面或外部第三方服務，登入 Token 就會外洩被冒用。
+
+右邊一到五是完整實測流程：先推 develop 看 AI 預警，不修直接上 release 看測試擋下並由 AI 診斷，最後修好登記再重跑放行。我們直接看三份真實報告。`,
+
+  // 09 Token 案例與測試紀錄：開發
+  `看報告第一點，靜態工具全部都放行，但 AI 有抓到問題，位置就在剛才那個共用 API 攔截器。它指出現在只要有登入 Token 就會自動帶上，如果透過它去呼叫第三方服務，Token 就可能被送到外部。
+
+再看下面的判斷依據，AI 有寫明，送審的內容裡沒有看到實際呼叫外部服務的地方，所以它標的是「待確認」，而不是直接說已經外洩。證據不夠，AI 就會直接講明，接下來交給工程師判斷。`,
+
+  // 10 Token 案例與測試紀錄：測試
+  `接著我刻意不修，直接把同一個版本推上 release。
+
+看報告第一點，4 項 API 測試有 1 項失敗。登入、忘記密碼這類公開 API 本來就不需要 Token，結果卻帶了，代表網址檢查失效。如果呼叫的是外部網站，Token 也會一起送出去，別人就能冒充使用者。這種問題畫面上看不出來，是測試才抓到的。
+
+第二點，剛才在 develop 發現的問題，系統有繼續追蹤，標示「仍未解決」。第三點是 AI 的推測，它判斷是攔截器的網址條件被拿掉了，工程師就知道要從哪裡開始查。
+
+最後擋下部署的是失敗的測試，不是 AI，所以有問題的版本不會上到 STAGE。`,
+
+  // 11 Token 案例與測試紀錄：部署
+  `最後我把網址條件補回來，登記為已修正，再重跑一次 release。
+
+看報告第一點，這次有成功部署到 STAGE，部署完也有自動檢查，首頁跟主程式都能正常載入。
+
+第二點，能夠部署是因為程式測試全部通過，剛才失敗的那項 API 測試也過了。
+
+再看第三點，剛才的 Token 問題已經變成「已修正」。另外還有一項是人工確認過的例外，以及一項低風險的問題還沒確認。這種低風險的項目不會擋部署，但會一直留在報告上提醒，不會因為上版就被忘記。`,
+
+  // 12 總結
+  `最後做個總結。我在 IIPS 做的，不只是接上一個 AI 模型，而是讓 AI 從「幫忙寫程式」，延伸到「幫忙把關」。
+
+開發的時候，AI 會跨檔案檢查這次的修改，每個問題都附上證據，也會標示有多少把握。測試的時候，由程式測試守住紅線，沒過就不能部署，失敗時 AI 再幫忙找原因、繼續追蹤還沒處理的問題。部署的時候，能不能放行是看固定的規則，部署完會自動檢查網站，再把結果交給工程師確認。
+
+希望大家帶走最下面這句話：固定規則負責把關，AI 負責找風險跟協助診斷，最後由工程師決定。能標準化的就交給工具，工程師就可以把時間留給真正需要判斷的地方。
+
+以上是我今天的分享，謝謝大家！`,
 ];

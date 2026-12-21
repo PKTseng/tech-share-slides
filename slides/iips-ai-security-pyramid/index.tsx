@@ -1152,7 +1152,7 @@ const EvidenceDeploy: Page = () => (
         <RLine><RCode>/assets/index-DliBHNHC.js</RCode></RLine>
         <RLine><Badge n="2" />程式測試　全部通過</RLine>
         <RLine>API 整合與錯誤處理測試　4／4 通過</RLine>
-        <RLine><Badge n="3" />develop 追蹤　Token 問題已修正，另有 1 項人工核准例外</RLine>
+        <RLine><Badge n="3" />develop 追蹤　Token 問題已修正</RLine>
         <RLine>已修正　外部請求也會收到登入權杖　<RCode>axiosIns.ts:103</RCode></RLine>
       </>
     }
@@ -1324,7 +1324,7 @@ ASVS Application Security Verification Standard 是他們出的應用程式安�
 
 第二點，能夠部署是因為程式測試全部通過，剛才失敗的那項 API 測試也過了。
 
-再看第三點，剛才的 Token 問題已經變成「已修正」。另外還有一項是人工確認過的例外。`,
+再看第三點，剛才的 Token 問題已經變成「已修正」。`,
 
   // 12 總結
   `最後做個總結。我在 IIPS 做的，不只是接上一個 AI 模型，而是讓 AI 從「幫忙寫程式」，延伸到「幫忙把關」。

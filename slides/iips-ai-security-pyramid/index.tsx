@@ -810,34 +810,16 @@ const AiCall: Page = () => (
       <FlowArrow />
       <FlowStep n="4" title="拿回報告" sub="取回報告，結束時清理 Pod 與 Secret" last />
     </div>
-    <Col top={440} width={820} gap={12}>
-      <div style={{ fontSize: 28, fontWeight: 800 }}>送給 AI 的內容</div>
-      <Bullet size={26}>develop 以本次 diff 為主</Bullet>
-      <Bullet size={26}>AST 解析 1-hop 正反向依賴，依架構層風險排序</Bullet>
-      <Bullet size={26}>控管檔案數與 Token 預算，省略範圍明列給 AI</Bullet>
-      <Bullet size={26}>送出前脫敏：遮罩金鑰、Token、IP 與 Email</Bullet>
-      <CodeBox label="例：送出前的遮罩" size={20}>
+    <Col top={450} width={1680} gap={14}>
+      <div style={{ fontSize: 30, fontWeight: 800 }}>送給 AI 的內容</div>
+      <Bullet size={28}>以這次修改的程式為主</Bullet>
+      <Bullet size={28}>自動找出「這個檔案用到誰」和「誰用到這個檔案」，一起送給 AI</Bullet>
+      <Bullet size={28}>送的量有上限，放不下的檔案會直接告訴 AI，避免亂猜</Bullet>
+      <Bullet size={28}>送出前先遮掉金鑰、Token、IP 與 Email</Bullet>
+      <CodeBox label="例：送出前的遮罩" size={24}>
         <Bad>{"- Authorization: Bearer example-token-1234567890"}</Bad>
         <Good>{"+ Authorization: [REDACTED:SECRET] [REDACTED:TOKEN]"}</Good>
       </CodeBox>
-    </Col>
-    <Col left={1000} top={440} width={800} gap={12}>
-      <div style={{ fontSize: 28, fontWeight: 800 }}>安全上的設計</div>
-      <Bullet size={26}>
-        <b>AOAI 金鑰</b>：stdin 建 K8S Secret 不落地，結束即刪
-      </Bullet>
-      <Bullet size={26}>
-        <b>最小權限映像檔</b>：僅含腳本與脫敏資料，不含完整原始碼
-      </Bullet>
-      <Bullet size={26}>
-        <b>供應鏈鎖定</b>：Harbor 簽章並以 immutable digest 執行
-      </Bullet>
-      <Bullet size={26}>
-        <b>雙層注入防護</b>：Prompt 隔離資料，日誌白名單過濾指令
-      </Bullet>
-      <Bullet size={26}>
-        <b>執行隔離</b>：non-root Pod 限時 10 分鐘，結束自動清理
-      </Bullet>
     </Col>
     <Footer />
   </div>
@@ -1299,9 +1281,7 @@ ASVS Application Security Verification Standard 是他們出的應用程式安�
 
 公司的 AOAI 有限制，只有內部的 K8S 連得到，但 Pipeline 的建置機器連不到。所以我把它拆成四步。第一步，建置機器先跑自動檢查，再整理這次改了哪些程式，把敏感資料遮掉。第二步，把整理好的內容打包，放到公司內部的 Harbor 倉庫。第三步，在 K8S 裡開一個臨時環境，把這包拿來跑，由它去問 AOAI。第四步，拿回報告，然後馬上把臨時環境刪掉。
 
-左半邊是送給 AI 的內容。主要是這次改了哪些程式，但只看改的那幾行不夠，所以程式會自動找出「這個檔案用到誰」跟「誰用到這個檔案」，一起送給 AI 看。送的量有上限，如果有檔案放不下，會直接告訴 AI 哪些沒送，避免它資訊不足還亂猜。送出前也會先把金鑰、Token、IP 跟 Email 都遮掉。
-
-右半邊是安全上的設計，主要是兩件事。第一是用完就刪，AOAI 金鑰跟臨時環境，跑完就馬上刪除。第二是防止有人在程式碼裡面藏指令，AI 只負責檢查程式碼，不會照裡面寫的去做；Pipeline 也只接受警告跟錯誤訊息，其他指令一律不執行。`,
+下面是送給 AI 的內容。主要是這次改了哪些程式，但只看改的那幾行不夠，所以程式會自動找出「這個檔案用到誰」跟「誰用到這個檔案」，一起送給 AI 看。送的量有上限，如果有檔案放不下，會直接告訴 AI 哪些沒送，避免它資訊不足還亂猜。送出前也會先把金鑰、Token、IP 跟 Email 都遮掉。`,
 
   // 07 ③ 開發與測試環境的分工
   `這是開發跟測試環境的分工

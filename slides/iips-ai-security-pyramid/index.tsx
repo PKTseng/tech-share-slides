@@ -330,7 +330,7 @@ const Cover: Page = () => (
       <Agenda n="04">總結</Agenda>
     </div>
     <div style={{ position: 'absolute', left: PAD + 40, bottom: 110, fontSize: 30, color: muted }}>
-      曾伯凱 Ken Tseng · 2026.12
+      2026.12
     </div>
   </div>
 );
@@ -1222,7 +1222,7 @@ export default [
 // 演講者講稿（約 17～19 分鐘，順讀不斷節奏，兼顧非工程師好懂與工程專業度）
 export const notes: (string | undefined)[] = [
   // 01 封面
-  `大家好，我是 Ken。今天分享我在 IIPS 前端做的 AI 輔助審查與資安把關流程：把公司內部的 Azure OpenAI，也就是 AOAI，接進 Azure Pipeline，涵蓋開發、測試到部署。
+  `大家好，我是 Ken。今天分享我在 IIPS 前端做的 AI 輔助審查與資安把關流程：把公司內部的 Azure OpenAI，也就是 AOAI，接進 Azure Pipeline
 
 這套設計有一個核心原則：把「找風險」和「決定能不能上線」拆開。AI 負責幫忙找出潛在問題跟排查方向；最終版本能不能放行，還是由人來確認。`,
 
@@ -1237,7 +1237,7 @@ export const notes: (string | undefined)[] = [
 
 對應到我們專案就是分三個方向：
 第一，確定性檢查優先，把用共用層、ESlint 設定跟確定性的問題，全部交給工具判斷；
-第二，AI 是第一點的盲區，把 AOAI 留在靜態工具看不到的跨檔案影響、開發程式碼的風險跟失敗診斷；
+第二，AI 是補測是盲區，把 AOAI 留在靜態工具看不到的跨檔案影響、開發程式碼的風險跟失敗診斷；
 第三，把人為確認放到最後，就算一人開發也能靠工具加 AI 當第二雙眼先過濾雜訊，最後由工程師做最決策。`,
 
   // 03 五層防線
